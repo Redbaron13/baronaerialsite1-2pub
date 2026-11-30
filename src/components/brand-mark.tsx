@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 export function BrandMark({
-  compact = false,
+  compact: _compact = false,
   onDark = true,
   withTagline = false,
 }: {

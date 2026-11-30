@@ -18,14 +18,15 @@ export function SiteFooter({ tone }: { tone?: "dark" | "light" }) {
     >
       <div className="site-container grid gap-10 py-12 md:grid-cols-4">
         <div className="md:col-span-1">
-          <Link to="/" aria-label="Baron Aerial Media — home" className="inline-flex">
+          <Link to="/" aria-label="Baron Aerial Media home" className="inline-flex">
             <BrandMark onDark={!light} withTagline />
           </Link>
           <p className="mt-3 font-display text-sm tracking-wide text-green-deep">
             <TrademarkText text={brand.tagline} />
           </p>
           <p className="mt-4 max-w-xs text-sm leading-relaxed">
-            Planned aerial media and visual documentation. Owner-operated, {brand.part107}. {brand.city}.
+            Planned aerial media and visual documentation. Owner-operated, {brand.part107}. Serving
+            New Jersey, New York, and the Northeast.
           </p>
         </div>
         <div>
@@ -102,7 +103,7 @@ export function SiteFooter({ tone }: { tone?: "dark" | "light" }) {
           © {new Date().getFullYear()} {brand.name}. All rights reserved.
         </p>
         <p>
-          {brand.part107} · {brand.city}
+          {brand.part107} · Serving New Jersey, New York, and the Northeast.
         </p>
         <p className="w-full font-mono text-[11px] opacity-60" data-build={build.sha ?? build.short}>
           {commitUrl ? (

@@ -101,7 +101,7 @@ export function SurveyStudio({
               light ? "text-paper-muted" : "text-muted",
             )}
           >
-            Ground texture is the July 6, 2026 orthomosaic of Kuzuri Kijiji, East Orange — a real
+            Ground texture is the July 6, 2026 orthomosaic of Kuzuri Kijiji, East Orange, a real
             Baron Aerial Media mapping site, shown at the end of this illustrative capture sequence.
             Switch patterns to see how the path changes what the reconstructor can solve.
           </p>

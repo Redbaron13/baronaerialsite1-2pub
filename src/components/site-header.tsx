@@ -81,7 +81,7 @@ export function SiteHeader() {
             : "border-transparent bg-ink/35 py-4 backdrop-blur-[2px]",
       )}
     >
-      <Link to="/" className="flex shrink-0 items-center" aria-label="Baron Aerial Media — home">
+      <Link to="/" className="flex shrink-0 items-center" aria-label="Baron Aerial Media home">
         <BrandMark compact onDark={!light} />
       </Link>
 

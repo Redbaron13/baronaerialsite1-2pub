@@ -160,7 +160,7 @@ function ServicePage() {
           <div className="site-container">
             <p className="eyebrow">Photogrammetry, on Kuzuri Kijiji</p>
             <h2 className="mt-3 max-w-[22ch] text-[clamp(1.7rem,3vw,2.6rem)] text-fg">
-              Pattern is a decision — not a style filter.
+              Pattern is a decision, not a style filter.
             </h2>
             <p className="mt-4 max-w-[62ch] text-fg-soft">
               Compare illustrative nadir, crosshatch, and orbit patterns over the Kuzuri Kijiji
@@ -182,7 +182,7 @@ function ServicePage() {
                 <p className="mt-3 text-fg-soft">
                   After the flight, overlapping frames are aligned. The source coverage
                   visualization helps explain how imagery covers the site. This is what a mapping
-                  deliverable can include alongside the orthomosaic — so a GC or planner can see how
+                  deliverable can include alongside the orthomosaic, so a GC or planner can see how
                   the model was built, not just the flattened map.
                 </p>
               </div>

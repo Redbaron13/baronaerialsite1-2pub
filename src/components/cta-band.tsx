@@ -23,8 +23,7 @@ export function CtaBand({ tone = "light" }: { tone?: "dark" | "light" }) {
           <TrademarkText text={brand.altTagline} />.
         </h2>
         <p className={cn("lead text-center", light ? "text-ink-muted" : "text-fg-soft")}>
-          Tell us the site and the decision the media has to support. We will scope the flight, the
-          deliverables, and whether it is operationally feasible under Part 107.
+          Send the site and what you need to see.
         </p>
         <Button asChild className="mt-2 motion-reduce:transform-none">
           <Link to={primaryCta.to}>{primaryCta.label}</Link>

@@ -136,8 +136,8 @@ function ContactPage() {
     <PageShell tone="light">
       <PageHero
         eyebrow="Mission discovery"
-        title="Tell us what you’re trying to accomplish."
-        lead="This brief is built for real mission planning — objective, site, airspace, and deliverables — not just a name and email."
+        title="Send the site and what you need to see."
+        lead="This brief is built for real mission planning: objective, site, airspace, and deliverables, not just a name and email."
       />
 
       <section className="site-container pb-20">

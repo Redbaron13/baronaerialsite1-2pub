@@ -13,7 +13,7 @@ export const Route = createFileRoute("/mission-planner")({
     seo({
       title: pageTitle("Mission Planner"),
       description:
-        "Not sure what you need? Pick the closest goal and we’ll point you to the right workflow.",
+        "Not sure what you need? Pick the closest goal to see the right workflow.",
       path: "/mission-planner",
     }),
 });
@@ -27,7 +27,7 @@ function PlannerPage() {
       <PageHero
         eyebrow="Mission Planner"
         title="Not sure what you need? Start here."
-        lead="Pick the closest goal. We’ll point you to the right workflow, typical deliverables, and the next step — then the brief captures the operating details."
+        lead="Pick the closest goal to see the right workflow, typical deliverables, and the next step. Then the brief captures the operating details."
       />
 
       <section className="site-container pb-20">
