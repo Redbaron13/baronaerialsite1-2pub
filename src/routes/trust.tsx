@@ -26,7 +26,7 @@ function TrustPage() {
       <PageHero
         eyebrow="Trust, Safety + Compliance"
         title="Clear status before, during, and after the flight."
-        lead="A requested date is planning input. LAANC, TFRs, NOTAMs, and local permits can still change what is operationally possible — and so can weather, access, National Security Events, and people on the ground."
+        lead="A requested date is planning input. Weather, access, National Security Events, people on the ground, and airspace authorization can still change what is operationally possible."
       />
 
       <ProcessStrip tone="light" />
@@ -45,7 +45,7 @@ function TrustPage() {
         <Reveal delay={100}>
           <p className="eyebrow">Operating discipline</p>
           <h2 className="mt-2 text-[clamp(1.7rem,3vw,2.6rem)]">
-            What we review before committing.
+            What gets reviewed before a flight is committed.
           </h2>
           <ul className="mt-6 grid gap-3">
             {trustChecks.map((item) => (

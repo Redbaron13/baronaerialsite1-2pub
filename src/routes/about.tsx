@@ -6,7 +6,7 @@ import { CtaBand } from "@/components/cta-band";
 import { PageHero, PageShell } from "@/components/page-shell";
 import { TrademarkText } from "@/components/trademark";
 import { TiltCard } from "@/components/tilt-card";
-import { brand, process, waiverRequestLine } from "@/data/site";
+import { brand, process } from "@/data/site";
 
 export const Route = createFileRoute("/about")({
   component: AboutPage,
@@ -28,7 +28,7 @@ function AboutPage() {
         lead={
           <>
             <TrademarkText text={brand.tagline} />
-            {`. ${brand.name} plans the capture, screens the operating environment, and organizes media around a real decision — not just a flight.`}
+            {`. ${brand.name} plans the capture, screens the operating environment, and organizes media around a real decision, not just a flight.`}
           </>
         }
       />
@@ -37,7 +37,7 @@ function AboutPage() {
         <div>
           <MediaImage
             src="/brand/logo-lockup.webp"
-            alt={`${brand.name} — ${brand.tagline}`}
+            alt={`${brand.name}, ${brand.tagline}`}
             className="mb-8 max-w-[16rem]"
           />
           <h2 className="text-[clamp(1.7rem,3vw,2.6rem)]">
@@ -50,11 +50,11 @@ function AboutPage() {
             asset that’s inspected without putting a crew on a roof.
           </p>
           <p className="mt-4 text-ink-muted">
-            From there we plan the flight, screen airspace (LAANC, TFRs, NOTAMs, and local permits),
-            capture at high resolution, process into the right deliverable, and hand it off the way
-            you actually work. {waiverRequestLine} We document what is visible. We
-            do not certify engineering condition, and a requested date is planning input — not a
-            flight commitment — until airspace, access, and weather clear.
+            From there the flight is planned, airspace is screened (LAANC, TFRs, and local permits),
+            media is captured and processed, and the packet is handed off the way you work. Visible
+            conditions are documented. Engineering condition is not certified, and a requested date
+            is planning input, not a flight commitment, until airspace, access, and weather clear.
+            If your site needs an FAA waiver or airspace authorization, the request goes in before flight day.
           </p>
           <Button asChild className="mt-8">
             <Link to="/contact">Get a Quote</Link>
@@ -89,7 +89,7 @@ function AboutPage() {
       </div>
 
       <section className="site-container py-16 md:py-24">
-        <p className="eyebrow">How we work</p>
+        <p className="eyebrow">How a job runs</p>
         <h2 className="mt-2 mb-10 text-[clamp(1.7rem,3vw,2.6rem)]">Six stages, every mission.</h2>
         <ol className="grid gap-6 md:grid-cols-2">
           {process.map((s) => (
