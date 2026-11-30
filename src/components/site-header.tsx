@@ -135,7 +135,7 @@ export function SiteHeader() {
         >
           Contact
         </Link>
-        <Button asChild size="sm" className="inline-flex px-3 text-xs motion-reduce:transform-none">
+        <Button asChild size="sm" className="inline-flex min-h-11 px-4 text-sm motion-reduce:transform-none">
           <Link to={primaryCta.to}>
             {primaryCta.label}
             <span aria-hidden="true">→</span>
