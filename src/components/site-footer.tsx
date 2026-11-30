@@ -25,8 +25,8 @@ export function SiteFooter({ tone }: { tone?: "dark" | "light" }) {
             <TrademarkText text={brand.tagline} />
           </p>
           <p className="mt-4 max-w-xs text-sm leading-relaxed">
-            Planned aerial media and visual documentation. Owner-operated, {brand.part107}. Serving
-            New Jersey, New York, and the Northeast.
+            Planned aerial media and visual documentation. Owner-operated. Flights are run by an FAA
+            Part 107 certified remote pilot. Serving New Jersey, New York, and the Northeast.
           </p>
         </div>
         <div>
@@ -103,7 +103,7 @@ export function SiteFooter({ tone }: { tone?: "dark" | "light" }) {
           © {new Date().getFullYear()} {brand.name}. All rights reserved.
         </p>
         <p>
-          {brand.part107} · Serving New Jersey, New York, and the Northeast.
+          FAA Part 107 certified pilot · Serving New Jersey, New York, and the Northeast.
         </p>
         <a href="tel:+15513329929" className="inline-flex min-h-11 items-center hover:text-green">
           {brand.phone}
