@@ -1,4 +1,5 @@
 import { MediaImage } from "@/components/media-image";
+import { HeroFilm, HeroPauseButton } from "@/components/hero-film";
 import { HOME_TITLE, seo } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
@@ -13,6 +14,7 @@ import { TrademarkText } from "@/components/trademark";
 import { PreflightSection } from "@/components/preflight-section";
 import { ProcessStrip } from "@/components/process-strip";
 import { Reveal } from "@/components/reveal";
+import { useCallback, useState } from "react";
 import { audiences, brand, services, waiverRequestLine } from "@/data/site";
 
 export const Route = createFileRoute("/")({
@@ -28,21 +30,14 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const homeServices = services.filter((s) => s.slug !== "events");
+  const [filmOpen, setFilmOpen] = useState(false);
+  const closeFilm = useCallback(() => setFilmOpen(false), []);
 
   return (
     <PageShell tone="dark">
-      <section className="photo-hero relative isolate flex min-h-svh items-center overflow-hidden pt-24">
-        <div className="absolute inset-0 -z-20 overflow-hidden">
-          <MediaImage
-            src="/media/city-dusk.webp"
-            loading="eager"
-            fetchPriority="high"
-            alt="Dense city blocks, roads, and tree canopy at dusk — July 8, 2026"
-            className="ken-burns"
-          />
-        </div>
-        <div className="hero-scrim absolute inset-0 -z-10" />
-
+      <section className="photo-hero relative isolate flex min-h-svh items-center overflow-hidden pt-24 max-lg:pb-24">
+        <HeroFilm filmOpen={filmOpen} onCloseFilm={closeFilm}>
+          <div className="hero-scrim pointer-events-none absolute inset-0 -z-10" />
         <div className="site-container stagger-in home-hero-content relative z-[2] grid gap-6 py-16">
           <p className="eyebrow">
             {brand.part107} · {brand.city}
@@ -62,6 +57,10 @@ function Home() {
             <Button asChild>
               <Link to="/contact">Get a Quote</Link>
             </Button>
+            <Button type="button" variant="ghost" onClick={() => setFilmOpen(true)}>
+              Watch the Film
+            </Button>
+            <HeroPauseButton />
             <Button asChild variant="ghost">
               <Link to="/work">View the work</Link>
             </Button>
@@ -71,6 +70,7 @@ function Home() {
             mapping packet.
           </p>
         </div>
+        </HeroFilm>
       </section>
 
       <ProcessStrip />
