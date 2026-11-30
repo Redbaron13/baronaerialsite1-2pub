@@ -57,7 +57,7 @@ function AboutPage() {
             flight commitment — until airspace, access, and weather clear.
           </p>
           <Button asChild className="mt-8">
-            <Link to="/contact">Plan a Mission</Link>
+            <Link to="/contact">Get a Quote</Link>
           </Button>
         </div>
         <TiltCard max={5}>

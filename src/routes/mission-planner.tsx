@@ -75,7 +75,7 @@ function PlannerPage() {
               </Link>
             </Button>
             <Button asChild variant="ghost">
-              <Link to="/contact">Plan this mission</Link>
+              <Link to="/contact">Get a Quote</Link>
             </Button>
           </div>
         </div>

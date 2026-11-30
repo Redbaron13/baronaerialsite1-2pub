@@ -29,6 +29,23 @@ describe("parseMissionBriefSubmission", () => {
   it("validates legitimate submissions", () => {
     assert.deepEqual(parseMissionBriefSubmission(validBrief), validBrief);
   });
+
+  it("accepts an empty optional project section", () => {
+    const brief = parseMissionBriefSubmission({
+      ...validBrief,
+      timing: "",
+      deliverables: [],
+      usage: "",
+      targetDate: "",
+      company: "",
+      phone: "",
+      mission: "real-estate",
+      package: "",
+    });
+    assert.equal(brief?.timing, "");
+    assert.deepEqual(brief?.deliverables, []);
+    assert.equal(brief?.mission, "real-estate");
+  });
 });
 
 describe("SubmissionRateLimiter", () => {
