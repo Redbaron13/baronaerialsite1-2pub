@@ -122,6 +122,34 @@ describe("public phone", () => {
   });
 });
 
+describe("Part 107 chrome wording", () => {
+  it("keeps the data label and swaps only the eyebrow and footer lines", () => {
+    assert.match(site, /part107: "FAA Part 107 Remote Pilot"/);
+    const home = read("../routes/index.tsx").replace(/\s+/g, " ");
+    const footer = read("../components/site-footer.tsx").replace(/\s+/g, " ");
+    assert.equal(home.includes("{brand.part107}"), false);
+    assert.equal(
+      home.includes("FAA Part 107 certified pilot · Serving New Jersey, New York, and the Northeast"),
+      true,
+    );
+    assert.equal(
+      home.includes("FAA Part 107 certified pilot · Serving New Jersey, New York, and the Northeast."),
+      false,
+    );
+    assert.equal(footer.includes("{brand.part107}"), false);
+    assert.equal(
+      footer.includes(
+        "Planned aerial media and visual documentation. Owner-operated. Flights are run by an FAA Part 107 certified remote pilot. Serving New Jersey, New York, and the Northeast.",
+      ),
+      true,
+    );
+    assert.equal(
+      footer.includes("FAA Part 107 certified pilot · Serving New Jersey, New York, and the Northeast."),
+      true,
+    );
+  });
+});
+
 describe("hero film", () => {
   const hero = read("../components/hero-film.tsx");
 
