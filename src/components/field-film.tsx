@@ -93,7 +93,7 @@ export function FieldFilm() {
             <FieldClip
               src="/media/overpass.mp4"
               poster="/media/bridge-film-poster.webp"
-              alt="Nadir hold over the North Munn Avenue Bridge over I-280 — steel span, orange barrier, live interstate lanes"
+              alt="Nadir hold over the North Munn Avenue Bridge over I-280: steel span, orange barrier, live interstate lanes"
             />
           </div>
           <div className="mt-4 flex flex-wrap items-end justify-between gap-3">

@@ -107,7 +107,7 @@ function WorkDetail() {
                 Kuzuri Kijiji. Capture with a purpose.
               </h2>
               <p className="mt-4 max-w-[62ch] text-fg-soft">
-                Kuzuri Kijiji, East Orange — 19 Freeway Drive East, July 6, 2026, 123 frames, 99.7%
+                Kuzuri Kijiji, 19 Freeway Drive East, East Orange: July 6, 2026, 123 frames, 99.7%
                 coverage, 1.24 in/px. The 1973 cooperative townhouses (Beautiful Village) and the
                 surrounding block, near I-280 and the Garden State Parkway. Switch a pattern to see
                 what nadir, crosshatch, and oblique actually do. Paths illustrate capture
@@ -158,7 +158,7 @@ function WorkDetail() {
                   After capture, each frame is aligned to a 3D model. Capture locations and the
                   colored coverage layer describe the source imagery. A mapping packet can include
                   this diagram with the orthomosaic so a GC or planner can see how the model was
-                  built. This still is a reconstruction report from Baron Aerial Media processing —
+                  built. This still is a reconstruction report from Baron Aerial Media processing:
                   the coverage visualization accompanying this site’s mapping packet.
                 </p>
               </div>

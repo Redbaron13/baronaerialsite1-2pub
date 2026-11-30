@@ -9,7 +9,6 @@ import {
   brand,
   launchScenarios,
   localAuthorizations,
-  waiverRequestLine,
 } from "@/data/site";
 import { cn } from "@/lib/utils";
 
@@ -26,7 +25,7 @@ export function PreflightSection({ tone = "dark" }: { tone?: "dark" | "light" })
     <section className={cn("py-20 md:py-28", light ? "bg-paper" : "bg-ink")}>
       <div className="site-container">
         <Reveal>
-          <p className="eyebrow">Preflight — Brief, Authorize, Conditions</p>
+          <p className="eyebrow">Preflight: Brief, Authorize, Conditions</p>
           <h2
             className={cn(
               "mt-3 max-w-[24ch] text-[clamp(1.9rem,4vw,3.1rem)]",
@@ -36,11 +35,11 @@ export function PreflightSection({ tone = "dark" }: { tone?: "dark" | "light" })
             The chart comes to life before the aircraft does.
           </h2>
           <p className={cn("lead mt-4 max-w-[62ch]", light ? "text-ink-muted" : "text-fg-soft")}>
-            <TrademarkText text={brand.tagline} /> — after the goal, the site, and the window are on the brief, and after
-            Airspace Class, LAANC, TFRs, NOTAMs, National Security Events, and local permits line up.
-            Open a stage. The 3D study uses a dated FAA UAS Facility Map
-            snapshot around Newark Liberty. Current restrictions and an actual authorization still
-            determine the flight.
+            <TrademarkText text={brand.tagline} />
+            After the goal, the site, and the window are on the brief, and after airspace class,
+            LAANC, TFRs, National Security Events, and local permits line up, open a stage. The 3D
+            study uses a dated FAA UAS Facility Map snapshot around Newark Liberty. Current
+            restrictions and an actual authorization still determine the flight.
           </p>
         </Reveal>
 
@@ -136,8 +135,8 @@ export function PreflightSection({ tone = "dark" }: { tone?: "dark" | "light" })
 
         <Reveal delay={80}>
           <p className={cn("mt-8 max-w-[62ch] text-sm", light ? "text-paper-muted" : "text-muted")}>
-            A LAANC approval is planning status — not a contract and not a launch. {waiverRequestLine}{" "}
-            The 3D chart is a teaching schematic of how Class B, Class D, and UAS
+            A LAANC approval is planning status, not a contract and not a launch. The 3D chart is a
+            teaching schematic of how Class B, Class D, and UAS
             Facility Map cells stack around EWR; operational altitudes come from the current FAA map
             at briefing.{" "}
             <Link to="/trust" className="font-display font-semibold text-green-deep">

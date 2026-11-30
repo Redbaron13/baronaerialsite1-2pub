@@ -30,12 +30,12 @@ export const process = [
   {
     n: "01",
     title: "Brief",
-    body: "We collect the mission goal, the site, and the window from you first. A listing still, a month-over-month jobsite set, a claim file, a roof packet, and an orthomosaic are five different flights. Where and when matter as much as what.",
+    body: "You send the site and what you need to see. A listing still, a month-over-month jobsite set, a claim file, a roof packet, and an orthomosaic are five different flights. Where and when matter as much as what.",
   },
   {
     n: "02",
     title: "Authorize",
-    body: "Airspace class, LAANC on the live UAS Facility Map, TFR and National Security Event notices, NOTAMs, and local permits (NYPD for New York City operations, property/GC access, venue clearance). Coordination happens here — not on the pad.",
+    body: "Airspace class, LAANC on the live UAS Facility Map, TFR and National Security Event notices, and local permits (NYPD for New York City operations, property/GC access, venue clearance). Coordination happens here, not on the pad. If your site needs an FAA waiver or airspace authorization, the request goes in before flight day.",
   },
   {
     n: "03",
@@ -45,7 +45,7 @@ export const process = [
   {
     n: "04",
     title: "Fly",
-    body: "Capture from the viewpoints the brief and the authorization actually allow — stills, film, or a mapping grid. The aircraft comes down when the coverage for the deliverable is in the card, not when the battery is empty.",
+    body: "Capture from the viewpoints the brief and the authorization actually allow: stills, film, or a mapping grid. The aircraft comes down when the coverage for the deliverable is in the card, not when the battery is empty.",
   },
   {
     n: "05",
@@ -55,7 +55,7 @@ export const process = [
   {
     n: "06",
     title: "Deliver",
-    body: "Stills, film, orthomosaics, DEMs, 3D models, progress comparisons, and reports — organized to the specification in the brief. This is the product the client files, presents, or sells. Flying is only half the job.",
+    body: "Stills, film, orthomosaics, DEMs, 3D site models and flythroughs, progress comparisons, and reports, organized to the specification in the brief. This is the product the client files, presents, or sells. Flying is only half the job.",
   },
 ] as const;
 
@@ -65,7 +65,7 @@ export const planningSteps = [
     n: "01",
     title: "Brief",
     kicker: "Goal, site, and window",
-    body: "First we take three things from you: what the media has to do, where the mission takes place, and when you need it. A listing still, a month-over-month jobsite set, a claim file, a roof packet, and an orthomosaic are not the same flight. Coverage, altitude, lighting, and the authorization path are chosen for that output — not for a generic flyover.",
+    body: "You send three things: what the media has to do, where the mission takes place, and when you need it. A listing still, a month-over-month jobsite set, a claim file, a roof packet, and an orthomosaic are not the same flight. Coverage, altitude, lighting, and the authorization path are chosen for that output, not for a generic flyover.",
   },
   {
     id: "class",
@@ -81,22 +81,22 @@ export const planningSteps = [
     title: "Authorize",
     kicker: "LAANC, 107, TFR, local",
     panel: "chart",
-    body: "In participating Class B, C, D, and surface E, LAANC is how a Part 107 operator requests altitude through an FAA-approved UAS Service Supplier. The grid is in 50-foot steps. A 0 ft cell requires further FAA review for any positive-altitude operation; the grid itself never grants permission to fly. We also read TFRs, National Security Event notices and bulletins, and whether coordination is possible. Local authorizations sit on this layer too: NYPD permit for New York City operations, property or GC access, Port Authority property, parks, and venue clearance.",
+    body: "In participating Class B, C, D, and surface E, LAANC is how a Part 107 operator requests altitude through an FAA-approved UAS Service Supplier. The grid is in 50-foot steps. A 0 ft cell requires further FAA review for any positive-altitude operation; the grid itself never grants permission to fly. This step also covers TFRs, National Security Event notices and bulletins, and whether coordination is possible. Local authorizations sit on this layer too: NYPD permit for New York City operations, property or GC access, Port Authority property, parks, and venue clearance.",
   },
   {
     id: "waivers",
     n: "04",
-    title: "Part 107",
+    title: "When a waiver is needed",
     kicker: "When the standard rule set is not enough",
     panel: "waivers",
-    body: "Most listing, progress, and roof work fits inside standard Part 107 plus airspace authorization. Some shots do not. Beyond visual line of sight, operations over people, operations from a moving vehicle, multiple aircraft under one pilot, and altitude above 400 ft AGL without a structure each have a published rule — and a waiver path. A requested Saturday is not a go if the shot sits outside the rule set.",
+    body: "Most listing, progress, and roof work fits inside standard Part 107 plus airspace authorization. Some shots do not. If your site needs an FAA waiver or airspace authorization, the request goes in before flight day. A requested Saturday is not a go if the shot sits outside the rule set. Approval is never promised.",
   },
   {
     id: "conditions",
     n: "05",
     title: "Conditions",
     kicker: "Day-of can still close the window",
-    body: "Ceiling, visibility, wind, and precipitation. TFRs, National Security Events, and Notices to Air Missions can appear after a LAANC is approved. Night work is allowed under Part 107 with anti-collision lighting visible for 3 statute miles — lighting and visual line of sight still have to hold. A stadium bulletin or a VIP movement can turn a GO into a HOLD between breakfast and the pad.",
+    body: "Ceiling, visibility, wind, and precipitation. TFRs, National Security Events, and Notices to Air Missions can appear after a LAANC is approved. Night work is allowed under Part 107 with anti-collision lighting visible for 3 statute miles, and lighting and visual line of sight still have to hold. A stadium bulletin or a VIP movement can turn a GO into a HOLD between breakfast and the pad.",
   },
   {
     id: "go",
@@ -104,7 +104,7 @@ export const planningSteps = [
     title: "GO / NO-GO",
     kicker: "Authorization is not a launch",
     panel: "go",
-    body: "A LAANC authorization is planning status. Access, people, weather, and the requested deliverable still have to line up. If they do not, we hold or redesign the shot. A submitted brief starts that review — it does not book a flight. If your site needs an FAA waiver or airspace authorization, the request goes in before flight day.",
+    body: "A LAANC approval is planning status, not a launch. Access, people, weather, and the requested deliverable still have to line up. If they do not, the shot is held or redesigned. A submitted brief starts that review. It does not book a flight.",
   },
 ] as const;
 
@@ -112,12 +112,17 @@ export const preflight = [
   {
     code: "LAANC",
     title: "LAANC Authorization",
-    body: "In participating Class B, C, D, and surface E airspace, Baron Aerial Media requests near-real-time authorization through the FAA’s Low Altitude Authorization and Notification Capability, via an approved UAS Service Supplier. North Jersey work around EWR, TEB, LGA, and JFK is planned against that grid first — not after the crew is on site. A 0 ft cell means auto-authorization is not available.",
+    body: "In participating Class B, C, D, and surface E airspace, Baron Aerial Media requests near-real-time authorization through the FAA’s Low Altitude Authorization and Notification Capability, via an approved UAS Service Supplier. North Jersey and NYC work around EWR, TEB, LGA, and JFK is planned against that grid first, not after anyone is on site. A 0 ft cell means auto-authorization is not available.",
+  },
+  {
+    code: "107",
+    title: "When a waiver is needed",
+    body: "If your site needs an FAA waiver or airspace authorization, the request goes in before flight day. The flight waits on that request, or the plan is revised. Approval is never promised.",
   },
   {
     code: "LOCAL",
     title: "Local Authorizations",
-    body: "FAA status is not the only gate. New York City operations typically require an NYPD drone permit. Port Authority property, parks, stadiums, and GC-controlled jobsites each have their own access rules. We identify those before a date is treated as operational.",
+    body: "FAA status is not the only gate. New York City operations typically require an NYPD drone permit. Port Authority property, parks, stadiums, and GC-controlled jobsites each have their own access rules. Those gates are identified before a date is treated as operational.",
   },
 ] as const;
 
@@ -146,7 +151,7 @@ export const launchScenarios = [
     label: "Class G pocket, no TFR",
     result: "GO" as const,
     gates: { brief: "GO", authorize: "GO", conditions: "GO" },
-    note: "Uncontrolled airspace, no TFR, weather and access hold. Standard Part 107 applies. This is the simplest North Jersey window — and it is not the usual one around EWR.",
+    note: "Uncontrolled airspace, no TFR, weather and access hold. Standard Part 107 applies. This is the simplest North Jersey window, and it is not the usual one around EWR.",
   },
   {
     id: "ewr0",
@@ -167,26 +172,26 @@ export const launchScenarios = [
     label: "Event restriction, approval needs review",
     result: "HOLD" as const,
     gates: { brief: "GO", authorize: "HOLD", conditions: "HOLD" },
-    note: "An approval must cover the operation, location, altitude and time under the actual restriction. A commercial purpose or an approval alone does not establish that current launch conditions are satisfied.",
+    note: "An approval must cover the operation, location, altitude, and time under the actual restriction. A commercial purpose or an approval alone does not establish that current launch conditions are satisfied.",
   },
 ] as const;
 
 export const deliverableOptions = [
   {
     title: "Listing Stills And Film",
-    body: "Aerial stills of the house, lot, and block; curb context; and optional listing film. The Hainesport packet is the sample — house, pool, neighborhood from altitude, plus a curb still of the same property.",
+    body: "Aerial stills of the house, lot, and block; curb context; and optional listing film. The Hainesport listing is the sample: house, pool, and neighborhood from altitude, plus a curb still of the same property.",
     image: "/media/jobsite.webp",
   },
   {
     title: "Construction Tracking",
-    body: "The same viewpoints, visit after visit, so steel, staging, and haul roads are comparable. North Munn Avenue Bridge over I-280 from the air; The Crossings at Brick Church Station — Embark apartments and the new ShopRite — from Freeway Drive at North Munn. Stakeholders can read the site without walking the mud.",
+    body: "The same viewpoints, visit after visit, so steel, staging, and haul roads are comparable. North Munn Avenue Bridge over I-280 from the air; The Crossings at Brick Church Station (Embark apartments and the new ShopRite) from Freeway Drive at North Munn. Stakeholders can read the site without walking the mud.",
     image: "/media/neighborhood-gold.webp",
     film: "/media/overpass.mp4",
     poster: "/media/overpass.webp",
   },
   {
     title: "3D Site Models And Maps",
-    body: "Overlapping capture processed into an orthomosaic, elevation visualization, and a 3D site model where included in the scope. Visual mapping for geometry and progress — not a certified survey unless the written scope says otherwise.",
+    body: "Overlapping capture processed into an orthomosaic, elevation visualization, and 3D site models and flythroughs where included in the scope. Visual mapping for geometry and progress, not a certified survey unless the written scope says otherwise.",
     image: "/media/kiji-coverage.webp",
   },
   {
@@ -244,7 +249,7 @@ export const part107Rules = [
 export const audiences = [
   {
     title: "Insurance + claims",
-    body: "A timestamped nadir of a roof, a lot, and the neighboring structures — without putting an adjuster on a wet or steep surface. Visible-condition context for the file, not a cause determination.",
+    body: "A timestamped nadir of a roof, a lot, and the neighboring structures, without putting an adjuster on a wet or steep surface. Visible-condition context for the file, not a cause determination.",
   },
   {
     title: "Listings + development",
@@ -256,7 +261,7 @@ export const audiences = [
   },
   {
     title: "Roof + solar crews",
-    body: "Array layout, shading from neighboring trees, and access — organized for the crew that will actually go on the roof. Not an engineering stamp.",
+    body: "Array layout, shading from neighboring trees, and access, organized for the crew that will actually go on the roof. Not an engineering stamp.",
   },
 ] as const;
 
@@ -289,6 +294,7 @@ export const services: Service[] = [
       "Curb + approach stills",
       "Neighborhood / access context",
       "Listing film on request",
+      "3D site models and flythroughs",
     ],
     forWhom: "Brokers, developers, and owners selling or marketing a property.",
     relatedWork: "hainesport-listing",
@@ -298,7 +304,7 @@ export const services: Service[] = [
     name: "Construction Progress",
     eyebrow: "Jobsite documentation",
     summary:
-      "Repeatable viewpoints so month-over-month progress, staging, and site context are comparable — not a new angle every visit. The sample packet is NJDOT’s North Munn Avenue Bridge over I-280 and the adjacent Crossings at Brick Church Station.",
+      "Repeatable viewpoints so month-over-month progress, staging, and site context are comparable, not a new angle every visit. The sample packet is NJDOT’s North Munn Avenue Bridge over I-280 and the adjacent Crossings at Brick Church Station.",
     assetId: "bam-c86a54d78ac7542d",
     image: mediaAsset("bam-c86a54d78ac7542d").src,
     deliverables: [
@@ -306,7 +312,7 @@ export const services: Service[] = [
       "Site-wide context",
       "Shareable stakeholder set",
       "Optional orthomosaic",
-      "3D site model on request",
+      "3D site models and flythroughs on request",
       "Aerial + ground field film",
     ],
     forWhom: "Owners, GCs, lenders, and project managers.",
@@ -317,7 +323,7 @@ export const services: Service[] = [
     name: "Aerial Inspections",
     eyebrow: "Hard-to-reach assets",
     summary:
-      "Close-range visual documentation of roofs, facades, chimneys, and envelopes — organized for qualified review teams on the ground.",
+      "Close-range visual documentation of roofs, facades, chimneys, and envelopes, organized for qualified review teams on the ground.",
     assetId: "bam-b5be954c2e493676",
     image: mediaAsset("bam-b5be954c2e493676").src,
     deliverables: [
@@ -363,13 +369,13 @@ export const services: Service[] = [
     name: "Mapping + 3D Site Models",
     eyebrow: "Scoped photogrammetry",
     summary:
-      "Planned overlapping capture for orthomosaics, photogrammetry, and 3D site models when the decision needs measured context — not just a pretty frame. The sample is Kuzuri Kijiji, East Orange: the 1973 townhouse complex at 19 Freeway Drive East, mapped July 6, 2026.",
+      "Planned overlapping capture for orthomosaics, photogrammetry, and 3D site models and flythroughs when the decision needs measured context, not just a pretty frame. The sample is Kuzuri Kijiji, East Orange: the 1973 townhouse complex at 19 Freeway Drive East, mapped July 6, 2026.",
     assetId: "bam-47a220b9e5be79ac",
     image: mediaAsset("bam-47a220b9e5be79ac").src,
     deliverables: [
       "Orthomosaic",
       "DEM / elevation context",
-      "3D site model",
+      "3D site models and flythroughs",
       "Camera-station / coverage report",
       "Source frames",
     ],
@@ -381,7 +387,7 @@ export const services: Service[] = [
     name: "Event Aerial Media",
     eyebrow: "Venues + gatherings",
     summary:
-      "Aerial coverage planned around the venue, people, timing, boundaries, and the final media need — flown only with organizer and airspace clearance.",
+      "Aerial coverage planned around the venue, people, timing, boundaries, and the final media need, flown only with organizer and airspace clearance.",
     assetId: null,
     image: "",
     deliverables: ["Venue-scale stills", "Short aerial film", "Site context"],
@@ -559,7 +565,7 @@ export const work: WorkItem[] = [
     image: mediaAsset("bam-47a220b9e5be79ac").src,
     summary:
       "Townhouses, parking and access roads recorded as an orthomosaic, with separate elevation and coverage visualizations.",
-    mission: "Photogrammetry / site map — Kuzuri Kijiji, East Orange",
+    mission: "Photogrammetry / site map: Kuzuri Kijiji, East Orange",
     outputs: "Orthomosaic + DEM + coverage report",
     featured: true,
     galleryFit: "contain",
@@ -945,7 +951,7 @@ export const surveyPatterns = [
     name: "Oblique capture study",
     overlap: "123 frames aligned · Jul 6, 2026",
     produces: "1.24 in/px ortho · 4.98 in/px DEM · 5.1M pts",
-    why: "Kuzuri Kijiji — 19 Freeway Drive East, East Orange, near I-280 and the Garden State Parkway — was flown entirely oblique. Coverage of the AOI was 99.7%. Camera GPS RMSE is about 11 ft. This maps the existing 1973 townhouse complex and surroundings, not the approved 662-unit redevelopment. Useful visual and relative-elevation context. Not RTK survey control, and not a sealed plat.",
+    why: "Kuzuri Kijiji, 19 Freeway Drive East, East Orange, near I-280 and the Garden State Parkway, was flown entirely oblique. Coverage of the AOI was 99.7%. Camera GPS RMSE is about 11 ft. This maps the existing 1973 townhouse complex and surroundings, not the approved 662-unit redevelopment. Useful visual and relative-elevation context. Not RTK survey control, and not a sealed plat.",
   },
 ] as const;
 
@@ -971,6 +977,7 @@ export const plannerOptions: {
 
 export const trustChecks = [
   "Airspace class, LAANC grid, and USS authorization",
+  "If your site needs an FAA waiver or airspace authorization, the request goes in before flight day.",
   "Local authorizations: NYPD permit for New York City, property/GC access, venues",
   "NOTAMs, TFRs, National Security Events, and airport surfaces",
   "Site access, people on the ground, and privacy",

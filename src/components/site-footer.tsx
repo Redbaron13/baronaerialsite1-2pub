@@ -18,7 +18,7 @@ export function SiteFooter({ tone }: { tone?: "dark" | "light" }) {
     >
       <div className="site-container grid gap-10 py-12 md:grid-cols-4">
         <div className="md:col-span-1">
-          <Link to="/" aria-label="Baron Aerial Media — home" className="inline-flex">
+          <Link to="/" aria-label="Baron Aerial Media home" className="inline-flex">
             <BrandMark onDark={!light} withTagline />
           </Link>
           <p className="mt-3 font-display text-sm tracking-wide text-green-deep">

@@ -123,9 +123,7 @@ describe("claims and titles", () => {
     assert.match(site, /14 CFR 107\.31/);
     assert.match(site, /14 CFR 107\.51/);
     assert.equal(site.includes(waiverLine), true);
-    assert.match(read("../routes/about.tsx"), /waiverRequestLine/);
-    assert.match(read("../routes/index.tsx"), /waiverRequestLine/);
-    assert.match(read("../components/preflight-section.tsx"), /waiverRequestLine/);
+    assert.equal(read("../routes/about.tsx").includes(waiverLine), true);
   });
 
   it("uses the approved document titles and strips em dashes from title and meta", () => {
