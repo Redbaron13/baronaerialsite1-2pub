@@ -25,8 +25,8 @@ describe("locked slogans", () => {
     assert.equal(site.includes("Bottom lines"), false);
   });
 
-  it("leaves the public phone unset and does not embed a number", () => {
-    assert.match(site, /phone:\s*undefined as string \| undefined/);
+  it("stores the confirmed public number in one format", () => {
+    assert.match(site, /phone: "\+1 \(551\) 332-9929"/);
     assert.equal(site.includes("551-332-9929"), false);
     assert.equal(/tel:/.test(site), false);
   });
@@ -95,6 +95,32 @@ function walk(dir: string): string[] {
 
 const srcDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const srcFiles = walk(srcDir);
+
+describe("public phone", () => {
+  it("uses only the confirmed format outside tel hrefs", () => {
+    const formatted = "+1 (551) 332-9929";
+    const phoneFiles = srcFiles.filter(
+      (file) =>
+        file.endsWith("/data/site.ts") ||
+        file.endsWith("/lib/seo.ts") ||
+        file.endsWith("/lib/quote-form.ts") ||
+        file.includes("/routes/") ||
+        file.includes("/components/"),
+    );
+    for (const file of phoneFiles) {
+      const stripped = readFileSync(file, "utf8")
+        .replaceAll("tel:+15513329929", "")
+        .replaceAll(formatted, "");
+      assert.equal(/551[\s)._-]*332/.test(stripped), false, file);
+    }
+    assert.equal(read("../components/site-header.tsx").includes("tel:+15513329929"), true);
+    assert.equal(read("../components/site-header.tsx").includes("{brand.phone}"), true);
+    assert.equal(read("../components/site-footer.tsx").includes("tel:+15513329929"), true);
+    assert.equal(read("../components/site-footer.tsx").includes("{brand.phone}"), true);
+    assert.equal(read("../lib/seo.ts").includes(`telephone: "${formatted}"`), true);
+    assert.equal(read("../components/mobile-quote-bar.tsx").includes(">Call<"), true);
+  });
+});
 
 describe("hero film", () => {
   const hero = read("../components/hero-film.tsx");

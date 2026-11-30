@@ -321,19 +321,31 @@ function ContactPage() {
               <p className="mt-3 text-sm text-paper-muted">{disclaimer}</p>
             </div>
 
-            {down ? (
-              <p role="alert" className="mt-4 text-sm text-red-700">
-                {quoteFailureMessage.split("sales@baronaerial.com")[0]}
-                <a className="underline" href="mailto:sales@baronaerial.com">
-                  sales@baronaerial.com
-                </a>
-                {quoteFailureMessage.split("sales@baronaerial.com")[1]}
-              </p>
-            ) : null}
+            {down ? <QuoteFailure /> : null}
           </form>
         )}
       </section>
     </PageShell>
+  );
+}
+
+function QuoteFailure() {
+  const email = "sales@baronaerial.com";
+  const phone = "+1 (551) 332-9929";
+  const [beforeEmail, afterEmail] = quoteFailureMessage.split(email);
+  const [between, afterPhone] = afterEmail.split(phone);
+  return (
+    <p role="alert" className="mt-4 text-sm text-red-700">
+      {beforeEmail}
+      <a className="underline" href={`mailto:${email}`}>
+        {email}
+      </a>
+      {between}
+      <a className="underline" href="tel:+15513329929">
+        {phone}
+      </a>
+      {afterPhone}
+    </p>
   );
 }
 

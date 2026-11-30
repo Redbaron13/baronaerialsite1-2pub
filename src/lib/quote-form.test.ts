@@ -45,16 +45,17 @@ describe("quote errors", () => {
     assert.equal(firstQuoteError(errors), "audience");
   });
 
-  it("uses the approved down-state sentence and no phone number", () => {
+  it("uses the approved down-state sentence and the confirmed number", () => {
     assert.equal(
       quoteFailureMessage,
-      "The brief could not be sent. Please try again shortly, or email sales@baronaerial.com.",
+      "The brief could not be sent. Please try again shortly, or email sales@baronaerial.com or call +1 (551) 332-9929.",
     );
-    assert.equal(quoteFailureMessage.includes("551"), false);
     const contact = readFileSync(new URL("../routes/contact.tsx", import.meta.url), "utf8");
-    assert.equal(contact.includes("551"), false);
-    assert.equal(contact.includes("tel:"), false);
-    assert.equal(contact.includes("mailto:sales@baronaerial.com"), true);
+    assert.equal(contact.includes("+1 (551) 332-9929"), true);
+    assert.equal(contact.includes("tel:+15513329929"), true);
+    assert.equal(contact.includes("551-332-9929"), false);
+    assert.equal(contact.includes("sales@baronaerial.com"), true);
+    assert.equal(contact.includes("mailto:"), true);
     assert.equal(contact.includes("Matterport"), false);
     assert.equal(contact.includes("virtual tour"), false);
     assert.equal(contact.includes("walkthrough"), false);

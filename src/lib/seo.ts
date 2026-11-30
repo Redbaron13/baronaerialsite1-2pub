@@ -54,4 +54,5 @@ export const businessSchema = {
   description:
     "Aerial imaging, visual documentation and photogrammetry. Serving New Jersey, New York, and the Northeast.",
   areaServed: ["New Jersey", "New York", "Northeast"],
+  telephone: "+1 (551) 332-9929",
 };

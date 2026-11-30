@@ -105,6 +105,9 @@ export function SiteFooter({ tone }: { tone?: "dark" | "light" }) {
         <p>
           {brand.part107} · Serving New Jersey, New York, and the Northeast.
         </p>
+        <a href="tel:+15513329929" className="inline-flex min-h-11 items-center hover:text-green">
+          {brand.phone}
+        </a>
         <p className="w-full font-mono text-[11px] opacity-60" data-build={build.sha ?? build.short}>
           {commitUrl ? (
             <a href={commitUrl} className="hover:text-green" rel="noreferrer" target="_blank">
