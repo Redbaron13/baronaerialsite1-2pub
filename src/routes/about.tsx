@@ -44,10 +44,10 @@ function AboutPage() {
             Aerial work with a purpose behind every flight.
           </h2>
           <p className="mt-4 text-ink-muted">
-            Kevin Baron runs {brand.name}, an owner-operated commercial drone practice based in{" "}
-            {brand.city}, serving {brand.serviceArea}. We are {brand.part107} certified. Every
-            project starts with the outcome — a listing that sells, a site that’s documented, an
-            asset that’s inspected without putting a crew on a roof.
+            Kevin Baron runs Baron Aerial Media, an owner-operated commercial drone practice based in
+            North Jersey and serving the New York metro. Kevin Baron is FAA Part 107 certified.
+            Every project starts with the outcome: a listing that sells, a site that's documented,
+            an asset that's inspected without putting a crew on a roof.
           </p>
           <p className="mt-4 text-ink-muted">
             From there the flight is planned, airspace is screened (LAANC, TFRs, and local permits),

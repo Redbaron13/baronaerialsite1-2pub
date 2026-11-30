@@ -23,7 +23,7 @@ export const Route = createFileRoute("/")({
     seo({
       title: HOME_TITLE,
       description:
-        "FAA Part 107 aerial photo, video, and maps from Newark, New Jersey. Listings, jobsites, claims, and roofs for North Jersey and NYC property professionals.",
+        "FAA Part 107 aerial photos, video, and maps for North Jersey and NYC property professionals. Listings, jobsites, claims, and roofs.",
       path: "/",
     }),
 });

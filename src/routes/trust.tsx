@@ -7,7 +7,7 @@ import { PageHero, PageShell } from "@/components/page-shell";
 import { PreflightSection } from "@/components/preflight-section";
 import { ProcessStrip } from "@/components/process-strip";
 import { Reveal } from "@/components/reveal";
-import { brand, disclaimer, trustChecks } from "@/data/site";
+import { disclaimer, trustChecks } from "@/data/site";
 
 export const Route = createFileRoute("/trust")({
   component: TrustPage,
@@ -58,8 +58,9 @@ function TrustPage() {
             ))}
           </ul>
           <p className="mt-6 text-ink-muted">
-            {brand.name} is {brand.part107} certified and owner-operated from {brand.city}. We fly
-            only when the environment, authorization, and requested deliverables line up.{" "}
+            Baron Aerial Media is owner-operated in North Jersey. Flights are run by an FAA Part 107
+            certified remote pilot. Flights go only when the environment, authorization, and
+            requested deliverables line up.{" "}
             {disclaimer} Visual documentation is not an engineering inspection, survey plat, or
             condition certification unless a written scope says otherwise.
           </p>
