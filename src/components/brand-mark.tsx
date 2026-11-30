@@ -30,7 +30,7 @@ export function BrandMark({
           decoding="async"
           className={cn(
             "w-auto",
-            withTagline ? "h-11 lg:h-16" : compact ? "h-10 lg:h-11" : "h-11 lg:h-12",
+            withTagline ? "h-11 lg:h-16" : "h-11 lg:h-12",
           )}
         />
       </picture>

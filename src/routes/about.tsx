@@ -1,18 +1,18 @@
 import { MediaImage } from "@/components/media-image";
-import { seo } from "@/lib/seo";
+import { pageTitle, seo } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { CtaBand } from "@/components/cta-band";
 import { PageHero, PageShell } from "@/components/page-shell";
 import { TrademarkText } from "@/components/trademark";
 import { TiltCard } from "@/components/tilt-card";
-import { brand, process } from "@/data/site";
+import { brand, process, waiverRequestLine } from "@/data/site";
 
 export const Route = createFileRoute("/about")({
   component: AboutPage,
   head: () =>
     seo({
-      title: "About — Baron Aerial Media",
+      title: pageTitle("About"),
       description:
         "Owner-operated, FAA Part 107 commercial drone work out of Newark, New Jersey. The flight is only one part of the work.",
       path: "/about",
@@ -50,10 +50,9 @@ function AboutPage() {
             asset that’s inspected without putting a crew on a roof.
           </p>
           <p className="mt-4 text-ink-muted">
-            From there we plan the flight, screen airspace (LAANC, Part 107 Waivers, and SGI Waivers
-            when the mission qualifies — including commercial work inside a National Security Event
-            TFR with FAA coordination), capture at high resolution, process into the right
-            deliverable, and hand it off the way you actually work. We document what is visible. We
+            From there we plan the flight, screen airspace (LAANC, TFRs, NOTAMs, and local permits),
+            capture at high resolution, process into the right deliverable, and hand it off the way
+            you actually work. {waiverRequestLine} We document what is visible. We
             do not certify engineering condition, and a requested date is planning input — not a
             flight commitment — until airspace, access, and weather clear.
           </p>

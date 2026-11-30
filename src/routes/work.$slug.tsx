@@ -1,5 +1,5 @@
 import { MediaImage } from "@/components/media-image";
-import { seo } from "@/lib/seo";
+import { pageTitle, seo } from "@/lib/seo";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { PageShell } from "@/components/page-shell";
 import { CtaBand } from "@/components/cta-band";
@@ -14,7 +14,8 @@ export const Route = createFileRoute("/work/$slug")({
   component: WorkDetail,
   loader: ({ params }) => {
     const aliases: Record<string, string> = {
-      "jobsite-cut": "bancroft-listing",
+      "bancroft-listing": "hainesport-listing",
+      "jobsite-cut": "hainesport-listing",
       "envelope-close": "water-tower",
       "rail-station": "north-munn-bridge",
       "twilight-neighborhood": "north-munn-bridge",
@@ -37,7 +38,7 @@ export const Route = createFileRoute("/work/$slug")({
   },
   head: ({ loaderData }) =>
     seo({
-      title: `${loaderData?.title ?? "Work"} — Baron Aerial Media`,
+      title: pageTitle(loaderData?.title ?? "Work"),
       description: loaderData?.summary ?? "",
       path: `/work/${loaderData?.slug ?? ""}`,
       image: loaderData?.image,

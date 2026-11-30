@@ -1,4 +1,4 @@
-import { seo } from "@/lib/seo";
+import { QUOTE_TITLE, seo } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/contact")({
   component: ContactPage,
   head: () =>
     seo({
-      title: "Plan a Drone Mission — Baron Aerial Media",
+      title: QUOTE_TITLE,
       description: "A short mission-discovery brief: objective, site, airspace, and deliverables.",
       path: "/contact",
     }),
@@ -263,7 +263,7 @@ function ContactPage() {
                   id="airspace"
                   name="airspace"
                   className="field-input"
-                  placeholder="Near EWR / TEB / LGA, LAANC grid, waiver or SGI likely, HOA, gated…"
+                  placeholder="Near EWR / TEB / LGA, LAANC grid, HOA, gated…"
                 />
               </Field>
               <Field label="Target date or window" htmlFor="date">

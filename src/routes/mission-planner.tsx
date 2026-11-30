@@ -1,5 +1,5 @@
 import { MediaImage } from "@/components/media-image";
-import { seo } from "@/lib/seo";
+import { pageTitle, seo } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/mission-planner")({
   component: PlannerPage,
   head: () =>
     seo({
-      title: "Mission Planner — Baron Aerial Media",
+      title: pageTitle("Mission Planner"),
       description:
         "Not sure what you need? Pick the closest goal and we’ll point you to the right workflow.",
       path: "/mission-planner",

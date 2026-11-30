@@ -1,5 +1,5 @@
 import { MediaImage } from "@/components/media-image";
-import { seo } from "@/lib/seo";
+import { pageTitle, seo } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { CtaBand } from "@/components/cta-band";
@@ -13,9 +13,9 @@ export const Route = createFileRoute("/trust")({
   component: TrustPage,
   head: () =>
     seo({
-      title: "Trust + Safety — Baron Aerial Media",
+      title: pageTitle("Trust + Safety"),
       description:
-        "Preflight planning at Baron Aerial Media: LAANC authorization around EWR, Part 107 Waivers, SGI Waivers for qualifying operations including National Security Event TFRs, and site/weather screening.",
+        "Preflight planning at Baron Aerial Media: LAANC authorization around EWR, TFR and NOTAM checks, and site and weather screening.",
       path: "/trust",
     }),
 });
@@ -26,7 +26,7 @@ function TrustPage() {
       <PageHero
         eyebrow="Trust, Safety + Compliance"
         title="Clear status before, during, and after the flight."
-        lead="A requested date is planning input. LAANC, a Part 107 Waiver, or SGI Waivers can still change what is operationally possible — and so can weather, access, National Security Events, and people on the ground."
+        lead="A requested date is planning input. LAANC, TFRs, NOTAMs, and local permits can still change what is operationally possible — and so can weather, access, National Security Events, and people on the ground."
       />
 
       <ProcessStrip tone="light" />

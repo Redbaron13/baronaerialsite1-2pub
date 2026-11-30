@@ -1,5 +1,5 @@
 import { MediaImage } from "@/components/media-image";
-import { seo } from "@/lib/seo";
+import { pageTitle, seo } from "@/lib/seo";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { PageShell } from "@/components/page-shell";
 import { CtaBand } from "@/components/cta-band";
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/capabilities/$slug")({
   },
   head: ({ loaderData }) =>
     seo({
-      title: `${loaderData?.name ?? "Capability"} — Baron Aerial Media`,
+      title: pageTitle(loaderData?.name ?? "Capability"),
       description: loaderData?.summary ?? "",
       path: `/capabilities/${loaderData?.slug ?? ""}`,
       image: loaderData?.image,

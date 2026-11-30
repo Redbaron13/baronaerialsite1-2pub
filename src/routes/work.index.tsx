@@ -1,5 +1,5 @@
 import { MediaImage } from "@/components/media-image";
-import { seo } from "@/lib/seo";
+import { pageTitle, seo } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { PageHero, PageShell } from "@/components/page-shell";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/work/")({
   component: WorkPage,
   head: () =>
     seo({
-      title: "Work — Baron Aerial Media",
+      title: pageTitle("Work"),
       description:
         "Selected Baron Aerial Media work: residential listings, mapping, commercial, civic, and night operations stills.",
       path: "/work/",
