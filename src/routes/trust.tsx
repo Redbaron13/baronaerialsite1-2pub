@@ -64,7 +64,7 @@ function TrustPage() {
             condition certification unless a written scope says otherwise.
           </p>
           <Button asChild className="mt-8">
-            <Link to="/contact">Plan a mission</Link>
+            <Link to="/contact">Get a Quote</Link>
           </Button>
         </Reveal>
       </section>

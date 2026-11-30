@@ -4,20 +4,19 @@ import { z } from "zod";
 
 const missionBriefSchema = z.object({
   gotcha: z.string().max(200).optional(),
-  missionType: z.string().trim().max(5000).min(1, "Choose the mission type."),
-  location: z.string().trim().max(5000).min(1, "Enter the project location."),
-  timing: z.string().trim().max(5000).min(1, "Choose the mission timing."),
+  missionType: z.string().trim().max(5000).min(1, "Choose who this is for."),
+  mission: z.string().trim().max(5000).optional(),
+  package: z.string().trim().max(5000).optional(),
+  location: z.string().trim().max(5000).min(1, "Add a property address or town."),
+  timing: z.string().trim().max(5000),
   siteDetail: z.string().trim().max(5000),
   airspace: z.string().trim().max(5000),
   targetDate: z.string().trim().max(5000),
-  deliverables: z
-    .array(z.string().trim().max(5000).min(1))
-    .max(20)
-    .min(1, "Choose at least one deliverable."),
+  deliverables: z.array(z.string().trim().max(5000).min(1)).max(20),
   usage: z.string().trim().max(5000),
   budget: z.string().trim().max(5000),
-  name: z.string().trim().max(5000).min(1, "Enter your name."),
-  email: z.string().trim().max(5000).email("Enter a valid email address."),
+  name: z.string().trim().max(5000).min(1, "Add a name."),
+  email: z.string().trim().max(5000).email("Add an email so Kevin can send the quote."),
   phone: z.string().trim().max(5000),
   company: z.string().trim().max(5000),
 });

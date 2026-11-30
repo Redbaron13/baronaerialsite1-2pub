@@ -60,7 +60,7 @@ function Home() {
           </p>
           <div className="mt-2 flex flex-wrap gap-3">
             <Button asChild>
-              <Link to="/contact">Plan a Mission</Link>
+              <Link to="/contact">Get a Quote</Link>
             </Button>
             <Button asChild variant="ghost">
               <Link to="/work">View the work</Link>

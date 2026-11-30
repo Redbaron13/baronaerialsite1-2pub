@@ -93,7 +93,7 @@ function WorkDetail() {
             />
           ))}
           <Button asChild className="mt-6 w-full">
-            <Link to="/contact">Plan a similar mission</Link>
+            <Link to="/contact">Get a Quote</Link>
           </Button>
         </div>
       </section>
