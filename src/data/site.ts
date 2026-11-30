@@ -4,8 +4,7 @@ export const brand = {
   short: "Baron Aerial",
   tagline: "Altitude Changes Everything™",
   altTagline: "From Rooftops to Bottomlines™",
-  city: "Newark, New Jersey",
-  serviceArea: "North Jersey and the New York metro",
+  serviceArea: "New Jersey, New York, and the Northeast",
   part107: "FAA Part 107 Remote Pilot",
   /** Public phone. Unset until a number is confirmed in this repo or on the live site. */
   phone: undefined as string | undefined,

@@ -25,7 +25,8 @@ export function SiteFooter({ tone }: { tone?: "dark" | "light" }) {
             <TrademarkText text={brand.tagline} />
           </p>
           <p className="mt-4 max-w-xs text-sm leading-relaxed">
-            Planned aerial media and visual documentation. Owner-operated, {brand.part107}. {brand.city}.
+            Planned aerial media and visual documentation. Owner-operated, {brand.part107}. Serving
+            New Jersey, New York, and the Northeast.
           </p>
         </div>
         <div>
@@ -102,7 +103,7 @@ export function SiteFooter({ tone }: { tone?: "dark" | "light" }) {
           © {new Date().getFullYear()} {brand.name}. All rights reserved.
         </p>
         <p>
-          {brand.part107} · {brand.city}
+          {brand.part107} · Serving New Jersey, New York, and the Northeast.
         </p>
         <p className="w-full font-mono text-[11px] opacity-60" data-build={build.sha ?? build.short}>
           {commitUrl ? (

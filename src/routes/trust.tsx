@@ -58,9 +58,9 @@ function TrustPage() {
             ))}
           </ul>
           <p className="mt-6 text-ink-muted">
-            Baron Aerial Media is owner-operated in North Jersey. Flights are run by an FAA Part 107
-            certified remote pilot. Flights go only when the environment, authorization, and
-            requested deliverables line up.{" "}
+            Baron Aerial Media is owner-operated and serves New Jersey, New York, and the Northeast.
+            Flights are run by an FAA Part 107 certified remote pilot. Flights go only when the
+            environment, authorization, and requested deliverables line up.{" "}
             {disclaimer} Visual documentation is not an engineering inspection, survey plat, or
             condition certification unless a written scope says otherwise.
           </p>

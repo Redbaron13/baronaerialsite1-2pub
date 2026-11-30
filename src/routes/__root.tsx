@@ -21,7 +21,7 @@ export const Route = createRootRoute({
         {
           name: "description",
           content:
-            "FAA Part 107 aerial imaging, mapping, inspection, and property documentation. Owner-operated out of Newark, New Jersey.",
+            "FAA Part 107 aerial imaging, mapping, inspection, and property documentation. Owner-operated, serving New Jersey, New York, and the Northeast.",
         },
         { name: "theme-color", content: "#0A0E0A" },
       ],

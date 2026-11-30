@@ -14,7 +14,7 @@ export const Route = createFileRoute("/about")({
     seo({
       title: pageTitle("About"),
       description:
-        "Owner-operated, FAA Part 107 commercial drone work out of Newark, New Jersey. The flight is only one part of the work.",
+        "Owner-operated, FAA Part 107 commercial drone work serving New Jersey, New York, and the Northeast. The flight is only one part of the work.",
       path: "/about",
     }),
 });
@@ -44,10 +44,10 @@ function AboutPage() {
             Aerial work with a purpose behind every flight.
           </h2>
           <p className="mt-4 text-ink-muted">
-            Kevin Baron runs Baron Aerial Media, an owner-operated commercial drone practice based in
-            North Jersey and serving the New York metro. Kevin Baron is FAA Part 107 certified.
-            Every project starts with the outcome: a listing that sells, a site that's documented,
-            an asset that's inspected without putting a crew on a roof.
+            Kevin Baron runs Baron Aerial Media, an owner-operated commercial drone practice serving
+            New Jersey, New York, and the Northeast. He is FAA Part 107 certified. Every project
+            starts with the outcome: a listing that sells, a site that's documented, an asset that's
+            inspected without putting a crew on a roof.
           </p>
           <p className="mt-4 text-ink-muted">
             From there the flight is planned, airspace is screened (LAANC, TFRs, and local permits),
@@ -69,11 +69,10 @@ function AboutPage() {
         </TiltCard>
       </section>
 
-      <div className="site-container grid gap-3 pb-16 sm:grid-cols-4">
+      <div className="site-container grid gap-3 pb-16 sm:grid-cols-3">
         {[
           ["107", "Part 107 Remote Pilot"],
           ["EWR", "Newark Class B screened"],
-          ["NJ", "North Jersey + NY metro"],
           ["E2E", "Brief → Deliver"],
         ].map(([k, v]) => (
           <div
