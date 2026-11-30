@@ -49,7 +49,7 @@ function ServicePage() {
           <p className="lead">{service.summary}</p>
           <div>
             <Button asChild>
-              <Link to="/contact">Plan a Mission</Link>
+              <Link to="/contact">Get a Quote</Link>
             </Button>
           </div>
         </div>

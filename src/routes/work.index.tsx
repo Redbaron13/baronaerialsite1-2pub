@@ -87,7 +87,7 @@ function WorkPage() {
 
       <div className="site-container pb-8">
         <Button asChild>
-          <Link to="/contact">Plan a similar mission</Link>
+          <Link to="/contact">Get a Quote</Link>
         </Button>
       </div>
       <CtaBand />
