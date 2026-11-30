@@ -96,6 +96,19 @@ function walk(dir: string): string[] {
 const srcDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const srcFiles = walk(srcDir);
 
+describe("hero film", () => {
+  const hero = read("../components/hero-film.tsx");
+
+  it("keeps the full film as a static file that does not preload", () => {
+    assert.match(hero, /src=\{FILM\}|hero-v4\.1-full-1080p\.mp4/);
+    assert.match(hero, /preload="none"/);
+    assert.match(hero, /preload="metadata"/);
+    assert.match(hero, /Watch the Film/);
+    assert.equal(hero.toLowerCase().includes("r2"), false);
+    assert.equal(hero.includes("muted"), true);
+  });
+});
+
 describe("claims and titles", () => {
   it("drops held-waiver claims and Insured from client source", () => {
     for (const file of srcFiles) {
