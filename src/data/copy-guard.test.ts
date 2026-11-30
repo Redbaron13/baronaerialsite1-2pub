@@ -31,7 +31,7 @@ const patterns: [RegExp, string][] = [
 ];
 
 describe("proofed visible copy", () => {
-  it("reports only the location lines held back from the copy pass", () => {
+  it("has no we, our, em dash, Matterport, walkthrough, SGI, or Insured outside the rule table", () => {
     const hits: string[] = [];
     for (const file of targets) {
       let text = readFileSync(file, "utf8");
@@ -46,12 +46,6 @@ describe("proofed visible copy", () => {
         }
       }
     }
-    const held = hits.filter(
-      (hit) =>
-        hit.includes("We are") ||
-        hit.includes("outcome —") ||
-        hit.includes("We fly"),
-    );
-    assert.deepEqual(hits, held, hits.join("\n"));
+    assert.deepEqual(hits, [], hits.join("\n"));
   });
 });
