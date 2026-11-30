@@ -13,7 +13,7 @@ export const quoteSuccessMessage =
   "You'll get a scope and quote back once the site is reviewed.";
 
 export const quoteFailureMessage =
-  "The brief could not be sent. Please try again shortly, or email sales@baronaerial.com.";
+  "The brief could not be sent. Please try again shortly, or email sales@baronaerial.com or call +1 (551) 332-9929.";
 
 export const quoteFieldOrder = ["audience", "location", "name", "email"] as const;
 

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
-import { nav, primaryCta } from "@/data/site";
+import { brand, nav, primaryCta } from "@/data/site";
 import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
@@ -126,6 +126,15 @@ export function SiteHeader() {
             <Sun className="size-4" aria-hidden="true" />
           )}
         </button>
+        <a
+          href="tel:+15513329929"
+          className={cn(
+            "hidden min-h-11 items-center font-display text-sm font-medium lg:inline-flex",
+            light ? "text-ink-muted hover:text-ink-text" : "text-fg-soft hover:text-fg",
+          )}
+        >
+          {brand.phone}
+        </a>
         <Link
           to="/contact"
           className={cn(
@@ -192,6 +201,9 @@ export function SiteHeader() {
           >
             Contact
           </Link>
+          <a href="tel:+15513329929" className="inline-flex min-h-11 items-center py-4 font-display font-medium">
+            {brand.phone}
+          </a>
           <Link to="/mission-planner" className="py-4 font-display font-semibold text-green">
             Mission Planner
           </Link>
