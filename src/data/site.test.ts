@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
+import { HOME_TITLE, pageTitle, QUOTE_TITLE, seo } from "../lib/seo.ts";
 
 const tagline = "Altitude Changes Everything™";
 const altTagline = "From Rooftops to Bottomlines™";
@@ -74,5 +77,81 @@ describe("site chrome copies", () => {
     assert.equal(footer.includes("Insured"), false);
     assert.equal(footer.includes("/staff/"), false);
     assert.equal(/\$\d/.test(footer), false);
+  });
+});
+
+const waiverLine =
+  "If your site needs an FAA waiver or airspace authorization, the request goes in before flight day.";
+
+function walk(dir: string): string[] {
+  const out: string[] = [];
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) out.push(...walk(path));
+    else if (/\.(ts|tsx)$/.test(name) && !name.endsWith(".test.ts")) out.push(path);
+  }
+  return out;
+}
+
+const srcDir = join(dirname(fileURLToPath(import.meta.url)), "..");
+const srcFiles = walk(srcDir);
+
+describe("claims and titles", () => {
+  it("drops held-waiver claims and Insured from client source", () => {
+    for (const file of srcFiles) {
+      const text = readFileSync(file, "utf8");
+      assert.equal(text.includes("SGI Waiver"), false, file);
+      assert.equal(text.includes("Part 107 Waiver"), false, file);
+      assert.equal(text.includes("Insured"), false, file);
+    }
+  });
+
+  it("keeps the Part 107 rule table and the approved waiver sentence", () => {
+    assert.match(site, /14 CFR 107\.31/);
+    assert.match(site, /14 CFR 107\.51/);
+    assert.equal(site.includes(waiverLine), true);
+    assert.match(read("../routes/about.tsx"), /waiverRequestLine/);
+    assert.match(read("../routes/index.tsx"), /waiverRequestLine/);
+    assert.match(read("../components/preflight-section.tsx"), /waiverRequestLine/);
+  });
+
+  it("uses the approved document titles and strips em dashes from title and meta", () => {
+    assert.equal(HOME_TITLE, "See the Whole Property from Above | Baron Aerial Media");
+    assert.equal(QUOTE_TITLE, "Get a Quote | Baron Aerial Media");
+    assert.equal(pageTitle("Trust + Safety"), "Trust + Safety | Baron Aerial Media");
+    assert.equal(pageTitle("Hainesport Residential Listing"), "Hainesport Residential Listing | Baron Aerial Media");
+    const meta = seo({
+      title: "Work — Baron Aerial Media",
+      description: "Listings — planned against the site.",
+      path: "/work",
+    });
+    assert.equal(meta.meta.find((item) => "title" in item && item.title)?.title, "Work | Baron Aerial Media");
+    const description = meta.meta.find((item) => "name" in item && item.name === "description");
+    assert.equal(description && "content" in description ? description.content : "", "Listings, planned against the site.");
+    assert.equal(JSON.stringify(meta).includes("—"), false);
+    for (const file of srcFiles.filter((path) => path.includes("/routes/"))) {
+      assert.equal(readFileSync(file, "utf8").includes(" — Baron Aerial Media"), false, file);
+    }
+  });
+
+  it("renames the listing to Hainesport and keeps a permanent redirect", () => {
+    assert.match(site, /slug: "hainesport-listing"/);
+    assert.match(site, /jobId: "BAM-HAINESPORT-LISTING"/);
+    assert.match(site, /\/media\/hainesport-curb\.webp/);
+    assert.equal(/bancroft/i.test(site), false);
+    const manifestText = read("./assets.manifest.json");
+    assert.match(manifestText, /\/media\/hainesport-curb\.webp/);
+    assert.match(manifestText, /\/media\/hainesport-aerial\.webp/);
+    assert.equal(/bancroft/i.test(manifestText), false);
+    const route = read("../routes/work.$slug.tsx");
+    assert.match(route, /"bancroft-listing": "hainesport-listing"/);
+    assert.match(route, /statusCode: 301/);
+    const sitemap = read("../../public/sitemap.xml");
+    assert.equal(sitemap.includes("/work/hainesport-listing"), true);
+    assert.equal(/bancroft/i.test(sitemap), false);
+    for (const file of srcFiles) {
+      if (file.endsWith("work.$slug.tsx")) continue;
+      assert.equal(/bancroft/i.test(readFileSync(file, "utf8")), false, file);
+    }
   });
 });

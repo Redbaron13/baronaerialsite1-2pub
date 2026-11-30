@@ -1,4 +1,4 @@
-import { seo } from "@/lib/seo";
+import { pageTitle, seo } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHero, PageShell } from "@/components/page-shell";
 import { brand, disclaimer } from "@/data/site";
@@ -7,7 +7,7 @@ export const Route = createFileRoute("/terms")({
   component: TermsPage,
   head: () =>
     seo({
-      title: "Terms — Baron Aerial Media",
+      title: pageTitle("Terms"),
       description: "Terms for using the Baron Aerial Media website and requesting a mission.",
       path: "/terms",
     }),

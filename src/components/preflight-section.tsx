@@ -6,10 +6,10 @@ import { AirspaceChartLazy } from "@/components/webgl/lazy";
 import {
   planningSteps,
   part107Rules,
-  sgiFacts,
   brand,
   launchScenarios,
   localAuthorizations,
+  waiverRequestLine,
 } from "@/data/site";
 import { cn } from "@/lib/utils";
 
@@ -37,8 +37,8 @@ export function PreflightSection({ tone = "dark" }: { tone?: "dark" | "light" })
           </h2>
           <p className={cn("lead mt-4 max-w-[62ch]", light ? "text-ink-muted" : "text-fg-soft")}>
             <TrademarkText text={brand.tagline} /> — after the goal, the site, and the window are on the brief, and after
-            Airspace Class, LAANC, Part 107 Waivers, SGI Waivers, TFRs, National Security Events,
-            and local permits line up. Open a stage. The 3D study uses a dated FAA UAS Facility Map
+            Airspace Class, LAANC, TFRs, NOTAMs, National Security Events, and local permits line up.
+            Open a stage. The 3D study uses a dated FAA UAS Facility Map
             snapshot around Newark Liberty. Current restrictions and an actual authorization still
             determine the flight.
           </p>
@@ -126,8 +126,6 @@ export function PreflightSection({ tone = "dark" }: { tone?: "dark" | "light" })
               <AirspaceChartLazy className="aspect-[16/11] min-h-[22rem]" />
             ) : active.id === "waivers" ? (
               <WaiverList light={light} />
-            ) : active.id === "sgi" ? (
-              <SgiPanel light={light} />
             ) : active.id === "go" ? (
               <LaunchClock light={light} />
             ) : (
@@ -138,8 +136,8 @@ export function PreflightSection({ tone = "dark" }: { tone?: "dark" | "light" })
 
         <Reveal delay={80}>
           <p className={cn("mt-8 max-w-[62ch] text-sm", light ? "text-paper-muted" : "text-muted")}>
-            A LAANC approval, Part 107 Waiver, or SGI Waivers is planning status — not a contract
-            and not a launch. The 3D chart is a teaching schematic of how Class B, Class D, and UAS
+            A LAANC approval is planning status — not a contract and not a launch. {waiverRequestLine}{" "}
+            The 3D chart is a teaching schematic of how Class B, Class D, and UAS
             Facility Map cells stack around EWR; operational altitudes come from the current FAA map
             at briefing.{" "}
             <Link to="/trust" className="font-display font-semibold text-green-deep">
@@ -201,40 +199,6 @@ function WaiverList({ light }: { light: boolean }) {
           </button>
         );
       })}
-    </div>
-  );
-}
-
-function SgiPanel({ light }: { light: boolean }) {
-  return (
-    <div className="grid gap-5 sm:grid-cols-2">
-      <div>
-        <p className="font-display text-[0.68rem] font-semibold tracking-[0.14em] text-green-deep uppercase">
-          SGI Waivers May Qualify
-        </p>
-        <ul className={cn("mt-3 grid gap-2 text-sm", light ? "text-ink-muted" : "text-fg-soft")}>
-          {sgiFacts.qualifies.map((item) => (
-            <li key={item} className="border-l-2 border-green pl-3">
-              {item}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div>
-        <p className="font-display text-[0.68rem] font-semibold tracking-[0.14em] text-green-deep uppercase">
-          Does Not Qualify
-        </p>
-        <ul className={cn("mt-3 grid gap-2 text-sm", light ? "text-ink-muted" : "text-fg-soft")}>
-          {sgiFacts.doesNot.map((item) => (
-            <li key={item} className="border-l-2 border-line pl-3">
-              {item}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <p className={cn("text-xs sm:col-span-2", light ? "text-paper-muted" : "text-muted")}>
-        {sgiFacts.note}
-      </p>
     </div>
   );
 }

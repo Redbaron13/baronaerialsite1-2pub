@@ -16,6 +16,10 @@ export const primaryCta = {
   label: "Get a Quote",
 } as const;
 
+/** Process line when a site needs an authorization. Does not promise approval. */
+export const waiverRequestLine =
+  "If your site needs an FAA waiver or airspace authorization, the request goes in before flight day.";
+
 export const nav = [
   { to: "/work", label: "Work" },
   { to: "/capabilities", label: "Services" },
@@ -31,7 +35,7 @@ export const process = [
   {
     n: "02",
     title: "Authorize",
-    body: "Airspace class, LAANC on the live UAS Facility Map, Part 107 Waivers, TFR and National Security Event notices, and local permits (NYPD for New York City operations, property/GC access, venue clearance). Coordination happens here — not on the pad.",
+    body: "Airspace class, LAANC on the live UAS Facility Map, TFR and National Security Event notices, NOTAMs, and local permits (NYPD for New York City operations, property/GC access, venue clearance). Coordination happens here — not on the pad.",
   },
   {
     n: "03",
@@ -82,33 +86,25 @@ export const planningSteps = [
   {
     id: "waivers",
     n: "04",
-    title: "Part 107 Waivers",
+    title: "Part 107",
     kicker: "When the standard rule set is not enough",
     panel: "waivers",
     body: "Most listing, progress, and roof work fits inside standard Part 107 plus airspace authorization. Some shots do not. Beyond visual line of sight, operations over people, operations from a moving vehicle, multiple aircraft under one pilot, and altitude above 400 ft AGL without a structure each have a published rule — and a waiver path. A requested Saturday is not a go if the shot sits outside the rule set.",
   },
   {
-    id: "sgi",
-    n: "05",
-    title: "SGI Waivers",
-    kicker: "TFR, National Security Events, public interest",
-    panel: "sgi",
-    body: "The FAA Special Governmental Interest process supports qualifying emergency operations, such as disaster response and urgent public-safety missions. Eligibility and approval depend on the operation. Routine commercial work and sporting-event restrictions do not become eligible simply because a client needs a flight quickly.",
-  },
-  {
     id: "conditions",
-    n: "06",
+    n: "05",
     title: "Conditions",
     kicker: "Day-of can still close the window",
     body: "Ceiling, visibility, wind, and precipitation. TFRs, National Security Events, and Notices to Air Missions can appear after a LAANC is approved. Night work is allowed under Part 107 with anti-collision lighting visible for 3 statute miles — lighting and visual line of sight still have to hold. A stadium bulletin or a VIP movement can turn a GO into a HOLD between breakfast and the pad.",
   },
   {
     id: "go",
-    n: "07",
+    n: "06",
     title: "GO / NO-GO",
     kicker: "Authorization is not a launch",
     panel: "go",
-    body: "A LAANC, a Part 107 Waiver, or SGI Waivers are planning status. Access, people, weather, and the requested deliverable still have to line up. If they do not, we hold or redesign the shot. A submitted brief starts that review — it does not book a flight.",
+    body: "A LAANC authorization is planning status. Access, people, weather, and the requested deliverable still have to line up. If they do not, we hold or redesign the shot. A submitted brief starts that review — it does not book a flight. If your site needs an FAA waiver or airspace authorization, the request goes in before flight day.",
   },
 ] as const;
 
@@ -117,16 +113,6 @@ export const preflight = [
     code: "LAANC",
     title: "LAANC Authorization",
     body: "In participating Class B, C, D, and surface E airspace, Baron Aerial Media requests near-real-time authorization through the FAA’s Low Altitude Authorization and Notification Capability, via an approved UAS Service Supplier. North Jersey work around EWR, TEB, LGA, and JFK is planned against that grid first — not after the crew is on site. A 0 ft cell means auto-authorization is not available.",
-  },
-  {
-    code: "107",
-    title: "Part 107 Waivers",
-    body: "When the mission sits outside the standard Part 107 rule set — operations over people that do not fit a published category, beyond visual line of sight, multiple aircraft under one pilot, control from a moving vehicle, or altitude above 400 ft AGL — we identify the waiver, file or wait on it, and do not fly until it is in hand or the plan is revised.",
-  },
-  {
-    code: "SGI",
-    title: "SGI Waivers",
-    body: "The FAA Special Governmental Interest process supports qualifying emergency operations, such as disaster response and urgent public-safety missions. Eligibility and approval depend on the operation. Routine commercial work and sporting-event restrictions do not become eligible simply because a client needs a flight quickly.",
   },
   {
     code: "LOCAL",
@@ -177,11 +163,11 @@ export const launchScenarios = [
     note: "A stadium restriction or event-specific TFR can prohibit flight even where LAANC is available. Check the applicable NOTAM, its exceptions and any required authorization before operating.",
   },
   {
-    id: "yankees-sgi",
+    id: "event-review",
     label: "Event restriction, approval needs review",
     result: "HOLD" as const,
     gates: { brief: "GO", authorize: "HOLD", conditions: "HOLD" },
-    note: "An approval must cover the operation, location, altitude and time under the actual restriction. SGI eligibility is mission-specific; a commercial purpose or an approval alone does not establish that current launch conditions are satisfied.",
+    note: "An approval must cover the operation, location, altitude and time under the actual restriction. A commercial purpose or an approval alone does not establish that current launch conditions are satisfied.",
   },
 ] as const;
 
@@ -255,21 +241,6 @@ export const part107Rules = [
   },
 ] as const;
 
-export const sgiFacts = {
-  qualifies: [
-    "Emergency or other eligible public-interest operations accepted by the FAA through its SGI process",
-    "Disaster and emergency damage assessment supporting a public agency",
-    "Search and rescue or public-safety support when requested through the proper channel",
-    "Other public-interest operations the FAA SGI desk accepts",
-  ],
-  doesNot: [
-    "Real-estate twilight sets, listing film, or marketing stills",
-    "Routine construction progress or commercial site packets",
-    "A shortcut around a LAANC denial or a Part 107 Waiver wait",
-  ],
-  note: "SGI Waivers are requested through the FAA (often a regional operations / SGI desk) and can move in hours. Coordination with the restricting authority is part of the authorization. If a mission does not qualify, Baron Aerial Media will say so and re-plan under LAANC and Part 107.",
-};
-
 export const audiences = [
   {
     title: "Insurance + claims",
@@ -320,7 +291,7 @@ export const services: Service[] = [
       "Listing film on request",
     ],
     forWhom: "Brokers, developers, and owners selling or marketing a property.",
-    relatedWork: "bancroft-listing",
+    relatedWork: "hainesport-listing",
   },
   {
     slug: "construction",
@@ -453,7 +424,7 @@ export type WorkItem = {
 
 export const work: WorkItem[] = [
   {
-    slug: "bancroft-listing",
+    slug: "hainesport-listing",
     title: "Hainesport Residential Listing",
     category: "Residential",
     assetId: "bam-5a22d066e92cd5be",
@@ -468,7 +439,7 @@ export const work: WorkItem[] = [
         caption: "Hainesport house, swimming pool, lawn and neighboring properties from above",
       },
       {
-        src: "/media/bancroft-curb.webp",
+        src: "/media/hainesport-curb.webp",
         caption: "Front of a two-story Hainesport house with driveway, lawn and bare trees",
       },
       {
@@ -764,11 +735,11 @@ export type FieldJob = {
 
 export const fieldJobs: FieldJob[] = [
   {
-    id: "bancroft-listing",
-    jobId: "BAM-BANCROFT-LISTING",
+    id: "hainesport-listing",
+    jobId: "BAM-HAINESPORT-LISTING",
     kicker: "Residential",
     title: "Hainesport Residential Listing",
-    slug: "bancroft-listing",
+    slug: "hainesport-listing",
     blurb:
       "Aerial views of the house, pool, lot and neighborhood, paired with a street-level photograph of the property.",
     items: [
@@ -780,7 +751,7 @@ export const fieldJobs: FieldJob[] = [
       },
       {
         kind: "still",
-        src: "/media/bancroft-curb.webp",
+        src: "/media/hainesport-curb.webp",
         caption: "Front of a two-story Hainesport house with driveway, lawn and bare trees",
         role: "Selected still",
       },
@@ -1000,8 +971,6 @@ export const plannerOptions: {
 
 export const trustChecks = [
   "Airspace class, LAANC grid, and USS authorization",
-  "Part 107 Waivers when the rule set does not cover the operation",
-  "SGI Waivers only when the mission qualifies — subject to mission eligibility and the applicable restriction",
   "Local authorizations: NYPD permit for New York City, property/GC access, venues",
   "NOTAMs, TFRs, National Security Events, and airport surfaces",
   "Site access, people on the ground, and privacy",

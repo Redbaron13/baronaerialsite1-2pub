@@ -20,8 +20,8 @@ Shared identifier: `BAM-{SITE}-{JOB}-{YYYYMM}_{seq}_{role}`
 | `BAM-EO-KUZURI-202607_01_ortho` | Kuzuri Kijiji, East Orange | ortho | 126 KB | 128 KB |
 | `BAM-EO-KUZURI-202607_02_dem` | Kuzuri Kijiji, East Orange | dem | 85 KB | 97 KB |
 | `BAM-EO-KUZURI-202607_03_coverage` | Kuzuri Kijiji, East Orange | coverage | 74 KB | 82 KB |
-| `BAM-HAIN-BANCROFT-2023_01_aerial` | Hainesport Residential Listing | aerial | 943 KB | 217 KB |
-| `BAM-HAIN-BANCROFT-2023_02_curb` | Hainesport Residential Listing | curb | 330 KB | 407 KB |
+| `BAM-HAINESPORT-2023_01_aerial` | Hainesport Residential Listing | aerial | 943 KB | 217 KB |
+| `BAM-HAINESPORT-2023_02_curb` | Hainesport Residential Listing | curb | 330 KB | 407 KB |
 | `BAM-NJ-HOUSECUT_01_overview` | House Under Construction | overview | 108 KB | 123 KB |
 | `BAM-NJ-ENVELOPE_01_roof` | Roof And Siding Close-Up | roof | 252 KB | 286 KB |
 | `BAM-NJ-ENVELOPE_02_siding` | Roof And Siding Close-Up | siding | 234 KB | 268 KB |

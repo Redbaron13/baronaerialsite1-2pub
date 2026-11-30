@@ -1,5 +1,5 @@
 import { MediaImage } from "@/components/media-image";
-import { seo } from "@/lib/seo";
+import { HOME_TITLE, seo } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,15 +13,15 @@ import { TrademarkText } from "@/components/trademark";
 import { PreflightSection } from "@/components/preflight-section";
 import { ProcessStrip } from "@/components/process-strip";
 import { Reveal } from "@/components/reveal";
-import { audiences, brand, services } from "@/data/site";
+import { audiences, brand, services, waiverRequestLine } from "@/data/site";
 
 export const Route = createFileRoute("/")({
   component: Home,
   head: () =>
     seo({
-      title: `${brand.name} — ${brand.tagline}`,
+      title: HOME_TITLE,
       description:
-        "FAA Part 107 aerial imaging from Newark, New Jersey. Listings, jobsites, claims, roofs, and site maps — planned against LAANC, Part 107 Waivers, SGI Waivers, and the site itself.",
+        "FAA Part 107 aerial photo, video, and maps from Newark, New Jersey. Listings, jobsites, claims, and roofs for North Jersey and NYC property professionals.",
       path: "/",
     }),
 });
@@ -164,8 +164,8 @@ function Home() {
             </h2>
             <p className="lead">
               The Mission Planner maps your objective to a workflow. The brief captures site,
-              timing, constraints, and outputs. Then we review LAANC, Part 107 Waivers, SGI Waivers,
-              and whether the shot is actually flyable.
+              timing, constraints, and outputs. Then we review LAANC, TFRs, NOTAMs, and local
+              permits, and whether the shot is actually flyable. {waiverRequestLine}
             </p>
             <div className="mt-4">
               <Button asChild>
