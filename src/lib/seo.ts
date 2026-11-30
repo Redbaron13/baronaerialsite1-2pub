@@ -51,6 +51,7 @@ export const businessSchema = {
   name: "Baron Aerial Media",
   url: ORIGIN,
   image: ORIGIN + "/brand/social-card.jpg",
-  description: "Aerial imaging, visual documentation and photogrammetry in North Jersey.",
-  areaServed: ["North Jersey", "New York metropolitan area"],
+  description:
+    "Aerial imaging, visual documentation and photogrammetry. Serving New Jersey, New York, and the Northeast.",
+  areaServed: ["New Jersey", "New York", "Northeast"],
 };

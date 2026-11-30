@@ -23,7 +23,7 @@ export const Route = createFileRoute("/")({
     seo({
       title: HOME_TITLE,
       description:
-        "FAA Part 107 aerial photos, video, and maps for North Jersey and NYC property professionals. Listings, jobsites, claims, and roofs.",
+        "FAA Part 107 aerial photos, video, and maps for property professionals across New Jersey, New York, and the Northeast. Listings, jobsites, claims, and roofs.",
       path: "/",
     }),
 });
@@ -40,7 +40,7 @@ function Home() {
           <div className="hero-scrim pointer-events-none absolute inset-0 -z-10" />
         <div className="site-container stagger-in home-hero-content relative z-[2] grid gap-6 py-16">
           <p className="eyebrow">
-            {brand.part107} · {brand.city}
+            {brand.part107} · Serving New Jersey, New York, and the Northeast.
           </p>
           <h1 className="max-w-[14ch] text-[clamp(2.7rem,7vw,5rem)] text-fg">
             <TrademarkText text={brand.tagline} />
@@ -49,8 +49,9 @@ function Home() {
             <TrademarkText text={brand.altTagline} />.
           </p>
           <p className="lead">
-            Aerial photos, video, and maps for North Jersey and NYC property teams. Send the site
-            and the decision you need to make. You get a clear, organized set back.
+            Aerial photos, video, and maps for property teams across New Jersey, New York, and the
+            Northeast. Send the site and the decision you need to make. You get a clear, organized
+            set back.
           </p>
           <div className="mt-2 flex flex-wrap gap-3">
             <Button asChild>
