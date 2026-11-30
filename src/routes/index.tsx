@@ -40,7 +40,7 @@ function Home() {
           <div className="hero-scrim pointer-events-none absolute inset-0 -z-10" />
         <div className="site-container stagger-in home-hero-content relative z-[2] grid gap-6 py-16">
           <p className="eyebrow">
-            {brand.part107} · Serving New Jersey, New York, and the Northeast.
+            {brand.part107} · Serving New Jersey, New York, and the Northeast
           </p>
           <h1 className="max-w-[14ch] text-[clamp(2.7rem,7vw,5rem)] text-fg">
             <TrademarkText text={brand.tagline} />
