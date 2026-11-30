@@ -6,8 +6,8 @@ export const brand = {
   altTagline: "From Rooftops to Bottomlines™",
   serviceArea: "New Jersey, New York, and the Northeast",
   part107: "FAA Part 107 Remote Pilot",
-  /** Public phone. Unset until a number is confirmed in this repo or on the live site. */
-  phone: undefined as string | undefined,
+  /** Confirmed public business number (roK, Nov 30). */
+  phone: "+1 (551) 332-9929",
 };
 
 export const primaryCta = {
