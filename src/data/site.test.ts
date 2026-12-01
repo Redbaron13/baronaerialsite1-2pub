@@ -139,7 +139,7 @@ describe("Part 107 chrome wording", () => {
     assert.equal(footer.includes("{brand.part107}"), false);
     assert.equal(
       footer.includes(
-        "Planned aerial media and visual documentation. Owner-operated. Flights are run by an FAA Part 107 certified remote pilot. Serving New Jersey, New York, and the Northeast.",
+        "Planned aerial media and visual documentation. Owner-operated. Flights are supervised by Kevin M. Baron, an FAA Part 107 certified remote pilot. Serving New Jersey, New York, and the Northeast.",
       ),
       true,
     );
@@ -147,6 +147,29 @@ describe("Part 107 chrome wording", () => {
       footer.includes("FAA Part 107 certified pilot · Serving New Jersey, New York, and the Northeast."),
       true,
     );
+    assert.equal(footer.includes("Baron Aerial Media LLC. All rights reserved."), true);
+    assert.equal(
+      footer.includes("FAA Part 107 certified pilot · Serving New Jersey, New York, and the Northeast. Baron Aerial Media LLC"),
+      false,
+    );
+  });
+
+  it("keeps the Trust lead exact and uninsured", () => {
+    const trustLead =
+      "Baron Aerial Media is owner-operated and serves New Jersey, New York, and the Northeast. Kevin M. Baron is an FAA Part 107 certified remote pilot and supervises every flight. Flights go only when the environment, authorization, and requested deliverables line up.";
+    const trust = read("../routes/trust.tsx").replace(/\s+/g, " ");
+    const start = trust.indexOf("Baron Aerial Media is owner-operated and serves");
+    const end = trust.indexOf(" line up.", start);
+    assert.equal(trust.slice(start, end + " line up.".length), trustLead);
+    assert.equal(/insured/i.test(trustLead), false);
+    assert.equal(trust.includes("Fully insured"), false);
+    assert.equal(trust.includes("The business is insured"), false);
+  });
+
+  it("sets the JSON-LD legal name without changing the display name", () => {
+    const seo = read("../lib/seo.ts");
+    assert.equal(seo.includes('legalName: "Baron Aerial Media LLC"'), true);
+    assert.equal(seo.includes('name: "Baron Aerial Media"'), true);
   });
 });
 
