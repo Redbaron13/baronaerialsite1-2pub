@@ -59,8 +59,19 @@ function TrustPage() {
           </ul>
           <p className="mt-6 text-ink-muted">
             Baron Aerial Media is owner-operated and serves New Jersey, New York, and the Northeast.
-            Flights are run by an FAA Part 107 certified remote pilot. Flights go only when the
-            environment, authorization, and requested deliverables line up.{" "}
+            Kevin M. Baron is an FAA Part 107 certified remote pilot and supervises every flight.
+            Flights go only when the environment, authorization, and requested deliverables line up.
+          </p>
+          <p className="mt-4 text-ink-muted">
+            If a mission is not approved automatically, an FAA waiver or airspace authorization can
+            be requested, and local, state, and federal authorities are coordinated with before
+            flight day. Approval is never promised. Flights follow FAA Part 107 and the
+            authorizations issued for the site. Authorizations that need full FAA approval can take
+            many weeks. Some of those missions may need special equipment at additional cost. State
+            and local approvals may need extra permitting and cost, depending on the location and
+            the authorizations required.
+          </p>
+          <p className="mt-4 text-ink-muted">
             {disclaimer} Visual documentation is not an engineering inspection, survey plat, or
             condition certification unless a written scope says otherwise.
           </p>

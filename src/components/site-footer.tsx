@@ -25,8 +25,9 @@ export function SiteFooter({ tone }: { tone?: "dark" | "light" }) {
             <TrademarkText text={brand.tagline} />
           </p>
           <p className="mt-4 max-w-xs text-sm leading-relaxed">
-            Planned aerial media and visual documentation. Owner-operated. Flights are run by an FAA
-            Part 107 certified remote pilot. Serving New Jersey, New York, and the Northeast.
+            Planned aerial media and visual documentation. Owner-operated. Flights are supervised by
+            Kevin M. Baron, an FAA Part 107 certified remote pilot. Serving New Jersey, New York,
+            and the Northeast.
           </p>
         </div>
         <div>
@@ -100,7 +101,7 @@ export function SiteFooter({ tone }: { tone?: "dark" | "light" }) {
         )}
       >
         <p>
-          © {new Date().getFullYear()} {brand.name}. All rights reserved.
+          © {new Date().getFullYear()} Baron Aerial Media LLC. All rights reserved.
         </p>
         <p>
           FAA Part 107 certified pilot · Serving New Jersey, New York, and the Northeast.
