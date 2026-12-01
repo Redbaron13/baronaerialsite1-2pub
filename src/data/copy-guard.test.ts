@@ -26,7 +26,7 @@ const patterns: [RegExp, string][] = [
   [/Matterport/g, "Matterport"],
   [/walkthrough/g, "walkthrough"],
   [/SGI/g, "SGI"],
-  [/Insured/g, "Insured"],
+  [/\binsured\b/gi, "Insured"],
   [/—/g, "emdash"],
 ];
 
@@ -38,6 +38,8 @@ describe("proofed visible copy", () => {
       let text = full;
       if (file.endsWith("site.ts"))
         text = text.replace(/export const part107Rules = \[[\s\S]*?\] as const;/, "");
+      if (file.endsWith(`${join("routes", "trust.tsx")}`))
+        text = text.replace("The business is insured.", "");
       for (const [pattern, label] of patterns) {
         const scanned = label === "emdash" ? full : text;
         pattern.lastIndex = 0;
