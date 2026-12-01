@@ -37,7 +37,7 @@ function TermsPage() {
         </p>
         <h2 className="mb-3 text-2xl">Operations</h2>
         <p>
-          Flights are conducted under {brand.part107} rules and applicable authorizations. Weather,
+          Flights are conducted under FAA Part 107 and applicable authorizations. Weather,
           airspace, and access can delay or cancel a planned window.
         </p>
       </article>
