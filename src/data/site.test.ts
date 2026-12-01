@@ -165,12 +165,37 @@ describe("hero film", () => {
 
 describe("claims and titles", () => {
   it("drops held-waiver claims and Insured from client source", () => {
+    const trustLead =
+      "Baron Aerial Media is owner-operated and serves New Jersey, New York, and the Northeast. The business is insured. New York work will comply with New York State insurance rules. Flights are run by an FAA Part 107 certified remote pilot. Flights go only when the environment, authorization, and requested deliverables line up.";
     for (const file of srcFiles) {
       const text = readFileSync(file, "utf8");
       assert.equal(text.includes("SGI Waiver"), false, file);
       assert.equal(text.includes("Part 107 Waiver"), false, file);
-      assert.equal(text.includes("Insured"), false, file);
+      if (file.endsWith("/trust.tsx")) {
+        const collapsed = text.replace(/\s+/g, " ");
+        assert.equal(collapsed.includes(trustLead), true, file);
+        const rest = collapsed.replace(trustLead, "");
+        assert.equal(/\binsured\b/i.test(rest), false, file);
+        assert.equal(rest.includes("Fully insured"), false, file);
+        assert.equal(rest.includes("licensed and insured"), false, file);
+      } else {
+        assert.equal(text.includes("Insured"), false, file);
+        assert.equal(/\binsured\b/i.test(text), false, file);
+      }
     }
+  });
+
+  it("uses the approved Trust lead and no other insurance claim", () => {
+    const trustLead =
+      "Baron Aerial Media is owner-operated and serves New Jersey, New York, and the Northeast. The business is insured. New York work will comply with New York State insurance rules. Flights are run by an FAA Part 107 certified remote pilot. Flights go only when the environment, authorization, and requested deliverables line up.";
+    const trust = read("../routes/trust.tsx").replace(/\s+/g, " ");
+    const start = trust.indexOf("Baron Aerial Media is owner-operated and serves");
+    const end = trust.indexOf(" line up.", start);
+    assert.equal(trust.slice(start, end + " line up.".length), trustLead);
+    assert.equal(trust.includes("Fully insured"), false);
+    assert.equal(trust.includes("licensed and insured"), false);
+    assert.equal(trust.includes("certificate on request"), false);
+    assert.equal(trust.includes("COI"), false);
   });
 
   it("keeps the Part 107 rule table and the approved waiver sentence", () => {
