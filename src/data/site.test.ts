@@ -166,3 +166,42 @@ describe("claims and titles", () => {
     }
   });
 });
+
+describe("proofed bridge, Kuzuri, and poster alt", () => {
+  const bridge =
+    "A 7.5-second overhead hold on the North Munn Avenue bridge work over I-280 shows the steel, an orange barrier, and live interstate lanes. Daylight aerial stills show the apartments and grocery store near Brick Church station. Both were shot in the same neighborhood.";
+  const kuzuri = "Kuzuri Kijiji, East Orange: July 6, 2026, 123 frames, 99.7% coverage, 1.24 in/px.";
+  const posterAlt =
+    "Overhead view of the North Munn Avenue bridge over I-280, with its steel span, an orange barrier, and interstate traffic below.";
+
+  it("uses the final homepage bridge blurb", () => {
+    const home = read("../components/deliverables-section.tsx").replace(/\s+/g, " ");
+    assert.equal(home.includes(bridge), true);
+    assert.equal(home.includes("NJDOT"), false);
+    assert.equal(home.includes("$20.3"), false);
+    assert.equal(home.includes("Embark"), false);
+    assert.equal(home.includes("ShopRite"), false);
+    assert.equal(home.includes("spring 2028"), false);
+  });
+
+  it("uses the proofed Kuzuri line and drops the street address from that page", () => {
+    const work = read("../routes/work.$slug.tsx").replace(/\s+/g, " ");
+    assert.equal(work.includes(kuzuri), true);
+    assert.equal(work.includes("19 Freeway Drive East"), false);
+    assert.equal(site.includes('value: "Kuzuri Kijiji, East Orange"'), true);
+    assert.equal(site.includes("19 Freeway Dr E"), false);
+  });
+
+  it("uses the proofed bridge poster alt wherever that poster is shown", () => {
+    for (const path of [
+      "../components/deliverables-section.tsx",
+      "../components/field-film.tsx",
+      "../routes/capabilities.$slug.tsx",
+      "../routes/work.$slug.tsx",
+    ]) {
+      const text = read(path).replace(/\s+/g, " ");
+      assert.equal(text.includes("bridge-film-poster.webp"), true, path);
+      assert.equal(text.includes(posterAlt), true, path);
+    }
+  });
+});

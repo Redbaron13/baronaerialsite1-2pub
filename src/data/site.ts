@@ -223,7 +223,7 @@ export const part107Rules = [
     rule: "Altitude (14 CFR 107.51)",
     status: "400 ft AGL, with a structure exception",
     detail:
-      "400 feet above ground level is the ceiling — AGL, not GPS altitude. You may fly up to 400 ft above a structure’s uppermost point when remaining within 400 ft of that structure. A tower or a high-rise is the usual case. Open terrain above 400 ft AGL needs a 107.51 waiver.",
+      "400 feet above ground level is the ceiling: AGL, not GPS altitude. You may fly up to 400 ft above a structure’s uppermost point when remaining within 400 ft of that structure. A tower or a high-rise is the usual case. Open terrain above 400 ft AGL needs a 107.51 waiver.",
   },
   {
     rule: "Moving Vehicle (14 CFR 107.25)",
@@ -585,7 +585,7 @@ export const work: WorkItem[] = [
     stats: [
       {
         label: "Site",
-        value: "Kuzuri Kijiji · 19 Freeway Dr E, East Orange",
+        value: "Kuzuri Kijiji, East Orange",
       },
       {
         label: "Opened",
