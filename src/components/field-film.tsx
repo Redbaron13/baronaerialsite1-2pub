@@ -81,9 +81,7 @@ export function FieldFilm() {
             Two jobs. Two kinds of motion.
           </h2>
           <p className="lead mt-4">
-            A planned nadir hold over the North Munn Avenue bridge over I-280 replacement over I-280, and a
-            daylight promotional flyover of the apartments and grocery store near Brick Church station at The Crossings.
-            Select a film to play it.
+            A planned nadir hold over the North Munn Avenue bridge work over I-280, and a daylight flyover of the apartments and grocery store near Brick Church station. Select a film to play it.
           </p>
         </Reveal>
       </div>
@@ -114,7 +112,7 @@ export function FieldFilm() {
             <FieldClip
               src="/media/neighborhood-film.mp4"
               poster="/media/neighborhood-film.webp"
-              alt="Daylight promotional aerial flyover of the apartments and grocery store near Brick Church station at Brick Church Station"
+              alt="Daylight aerial flyover of the apartments and grocery store near Brick Church station"
             />
           </div>
           <div className="mt-4 flex flex-wrap items-end justify-between gap-3">

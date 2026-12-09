@@ -192,6 +192,49 @@ describe("proofed bridge, Kuzuri, and poster alt", () => {
     assert.equal(site.includes("19 Freeway Dr E"), false);
   });
 
+  it("uses Eddy's proofed sentences with Bri's claim rulings", () => {
+    const film = read("../components/field-film.tsx").replace(/\s+/g, " ");
+    const capabilities = read("../routes/capabilities.$slug.tsx").replace(/\s+/g, " ");
+    const collapsed = site.replace(/\s+/g, " ");
+    assert.equal(
+      film.includes(
+        "A planned nadir hold over the North Munn Avenue bridge work over I-280, and a daylight flyover of the apartments and grocery store near Brick Church station. Select a film to play it.",
+      ),
+      true,
+    );
+    assert.equal(
+      film.includes("Daylight aerial flyover of the apartments and grocery store near Brick Church station"),
+      true,
+    );
+    assert.equal(
+      capabilities.includes(
+        "Dated aerial views of the North Munn Avenue bridge work over I-280, alongside daylight aerial context of The Crossings at Brick Church Station. Repeat visits can support comparison sets when capture dates and viewpoints are matched.",
+      ),
+      true,
+    );
+    assert.equal(
+      capabilities.includes(
+        "Daylight footage of the apartments and grocery store near Brick Church station. Listing film is a deliverable, not a leftover clip from stills. Ground photography cannot show how a property sits in its block. Altitude can.",
+      ),
+      true,
+    );
+    assert.equal(
+      collapsed.includes(
+        "Dated visits show how steel, staging, and haul roads change over time. From the air: the North Munn Avenue bridge work over I-280, and the apartments and grocery store at The Crossings at Brick Church Station. Stakeholders can read the site without walking the mud.",
+      ),
+      true,
+    );
+    assert.equal(
+      collapsed.includes(
+        "The sample packet is the North Munn Avenue bridge work over I-280 and the nearby Crossings at Brick Church Station.",
+      ),
+      true,
+    );
+    assert.equal(collapsed.includes("was flown with overhead and oblique passes"), true);
+    assert.equal(collapsed.includes("This maps the existing townhouse complex and surroundings."), true);
+    assert.equal(collapsed.includes("247 townhouse"), false);
+  });
+
   it("uses the proofed bridge poster alt wherever that poster is shown", () => {
     for (const path of [
       "../components/deliverables-section.tsx",

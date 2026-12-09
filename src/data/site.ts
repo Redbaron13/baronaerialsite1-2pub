@@ -183,7 +183,7 @@ export const deliverableOptions = [
   },
   {
     title: "Construction Tracking",
-    body: "The same viewpoints, visit after visit, so steel, staging, and haul roads are comparable. North Munn Avenue Bridge over I-280 from the air; The Crossings at Brick Church Station (the apartments and grocery store near Brick Church station). Stakeholders can read the site without walking the mud.",
+    body: "Dated visits show how steel, staging, and haul roads change over time. From the air: the North Munn Avenue bridge work over I-280, and the apartments and grocery store at The Crossings at Brick Church Station. Stakeholders can read the site without walking the mud.",
     image: "/media/neighborhood-gold.webp",
     film: "/media/overpass.mp4",
     poster: "/media/overpass.webp",
@@ -303,7 +303,7 @@ export const services: Service[] = [
     name: "Construction Progress",
     eyebrow: "Jobsite documentation",
     summary:
-      "Repeatable viewpoints so month-over-month progress, staging, and site context are comparable, not a new angle every visit. The sample packet is the North Munn Avenue bridge over I-280 and the adjacent Crossings at Brick Church Station.",
+      "Repeatable viewpoints so month-over-month progress, staging, and site context are comparable, not a new angle every visit. The sample packet is the North Munn Avenue bridge work over I-280 and the nearby Crossings at Brick Church Station.",
     assetId: "bam-c86a54d78ac7542d",
     image: mediaAsset("bam-c86a54d78ac7542d").src,
     deliverables: [
@@ -586,10 +586,6 @@ export const work: WorkItem[] = [
       {
         label: "Site",
         value: "Kuzuri Kijiji, East Orange",
-      },
-      {
-        label: "Opened",
-        value: "247 townhouse units on 8.2 acres",
       },
       {
         label: "Captured",
@@ -950,7 +946,7 @@ export const surveyPatterns = [
     name: "Oblique capture study",
     overlap: "123 frames aligned · Jul 6, 2026",
     produces: "1.24 in/px ortho · 4.98 in/px DEM · 5.1M pts",
-    why: "Kuzuri Kijiji, East Orange, near I-280 and the Garden State Parkway, was flown entirely oblique. Coverage of the AOI was 99.7%. Camera GPS RMSE is about 11 ft. This maps the existing townhouse complex and surroundings, not the approved 662-unit redevelopment. Useful visual and relative-elevation context. Not RTK survey control, and not a sealed plat.",
+    why: "Kuzuri Kijiji, East Orange, near I-280 and the Garden State Parkway, was flown with overhead and oblique passes. Coverage of the AOI was 99.7%. Camera GPS RMSE is about 11 ft. This maps the existing townhouse complex and surroundings. Useful visual and relative-elevation context. Not RTK survey control, and not a sealed plat.",
   },
 ] as const;
 

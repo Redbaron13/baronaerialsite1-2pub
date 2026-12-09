@@ -70,8 +70,17 @@ describe("proofed visible copy", () => {
     assert.deepEqual(hits, [], hits.join("\n"));
   });
 
-  it("fails on NJDOT, Embark, ShopRite, or Freeway Drive in public copy", () => {
-    const banned = [/NJDOT/g, /Embark/g, /ShopRite/g, /Freeway Drive/g];
+  it("fails on held names, 662-unit, 247 townhouse, entirely oblique, or 1973", () => {
+    const banned = [
+      /NJDOT/g,
+      /Embark/g,
+      /ShopRite/g,
+      /Freeway Drive/g,
+      /662-unit/g,
+      /247 townhouse/g,
+      /entirely oblique/g,
+      /1973/g,
+    ];
     const hits: string[] = [];
     for (const file of targets) {
       const text = readFileSync(file, "utf8");
