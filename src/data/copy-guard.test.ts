@@ -69,4 +69,20 @@ describe("proofed visible copy", () => {
     }
     assert.deepEqual(hits, [], hits.join("\n"));
   });
+
+  it("fails on NJDOT, Embark, ShopRite, or Freeway Drive in public copy", () => {
+    const banned = [/NJDOT/g, /Embark/g, /ShopRite/g, /Freeway Drive/g];
+    const hits: string[] = [];
+    for (const file of targets) {
+      const text = readFileSync(file, "utf8");
+      for (const pattern of banned) {
+        pattern.lastIndex = 0;
+        for (const match of text.matchAll(pattern)) {
+          const line = text.slice(0, match.index).split("\n").length;
+          hits.push(`${match[0]} ${file.split("/src/")[1]}:${line}`);
+        }
+      }
+    }
+    assert.deepEqual(hits, [], hits.join("\n"));
+  });
 });

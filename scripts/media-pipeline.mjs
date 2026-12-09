@@ -31,7 +31,7 @@ const FFMPEG = "/usr/local/bin/ffmpeg";
 const jobs = [
   {
     jobId: "BAM-EO-CROSSINGS-202606",
-    title: "Embark + ShopRite at The Crossings",
+    title: "Grocery store build, East Orange",
     files: [
       {
         n: "01",

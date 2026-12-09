@@ -108,7 +108,7 @@ function WorkDetail() {
               </h2>
               <p className="mt-4 max-w-[62ch] text-fg-soft">
                 Kuzuri Kijiji, East Orange: July 6, 2026, 123 frames, 99.7% coverage, 1.24 in/px.
-                The 1973 cooperative townhouses (Beautiful Village) and the
+                The cooperative townhouses (Beautiful Village) and the
                 surrounding block, near I-280 and the Garden State Parkway. Switch a pattern to see
                 what nadir, crosshatch, and oblique actually do. Paths illustrate capture
                 strategies; they are not a replay of flight telemetry.

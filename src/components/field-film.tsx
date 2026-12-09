@@ -81,8 +81,8 @@ export function FieldFilm() {
             Two jobs. Two kinds of motion.
           </h2>
           <p className="lead mt-4">
-            A planned nadir hold over NJDOT’s North Munn Avenue Bridge replacement over I-280, and a
-            daylight promotional flyover of Embark apartments and the new ShopRite at The Crossings.
+            A planned nadir hold over the North Munn Avenue bridge over I-280 replacement over I-280, and a
+            daylight promotional flyover of the apartments and grocery store near Brick Church station at The Crossings.
             Select a film to play it.
           </p>
         </Reveal>
@@ -114,13 +114,12 @@ export function FieldFilm() {
             <FieldClip
               src="/media/neighborhood-film.mp4"
               poster="/media/neighborhood-film.webp"
-              alt="Daylight promotional aerial flyover of Embark apartments and the new ShopRite at Brick Church Station"
+              alt="Daylight promotional aerial flyover of the apartments and grocery store near Brick Church station at Brick Church Station"
             />
           </div>
           <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
             <p className="font-display text-sm text-fg-soft">
-              Embark + ShopRite at The Crossings · daylight promotional flyover ·
-              BAM-EO-CROSSINGS-202606
+              Daylight aerial view of the apartments and grocery store near Brick Church station.
             </p>
             <Link
               to="/work/$slug"

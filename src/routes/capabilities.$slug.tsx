@@ -105,7 +105,7 @@ function ServicePage() {
                 Last light over the block.
               </h2>
               <p className="mt-4 max-w-[54ch] text-fg-soft">
-                Daylight promotional footage of Embark apartments and the new ShopRite at The
+                Daylight promotional footage of the apartments and grocery store near Brick Church station at The
                 Crossings. Listing film is a deliverable, not a leftover clip from stills. Ground
                 photography cannot show how a property sits in its block. Altitude can.
               </p>
@@ -114,7 +114,7 @@ function ServicePage() {
               <FieldClip
                 src="/media/neighborhood-film.mp4"
                 poster="/media/neighborhood-film.webp"
-                alt="Daylight promotional flyover of Embark apartments and ShopRite at The Crossings"
+                alt="Daylight aerial view of the apartments and grocery store near Brick Church station."
               />
             </div>
           </div>
@@ -130,7 +130,7 @@ function ServicePage() {
                 I-280 overhead. Brick Church below it.
               </h2>
               <p className="mt-4 max-w-[54ch] text-fg-soft">
-                Repeatable viewpoints of NJDOT’s North Munn Avenue Bridge replacement over I-280,
+                Repeatable viewpoints of the North Munn Avenue bridge over I-280 replacement over I-280,
                 alongside daylight aerial context of The Crossings at Brick Church Station. Repeat
                 visits can support comparison sets when capture dates and viewpoints are matched.
               </p>
