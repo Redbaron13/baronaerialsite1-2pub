@@ -226,7 +226,7 @@ describe("proofed bridge, Kuzuri, and poster alt", () => {
     );
     assert.equal(
       collapsed.includes(
-        "The sample packet is the North Munn Avenue bridge work over I-280 and the nearby Crossings at Brick Church Station.",
+        "Dated visits let progress, staging, and site context be compared over time. The sample packet is the North Munn Avenue bridge work over I-280 and the nearby Crossings at Brick Church Station.",
       ),
       true,
     );

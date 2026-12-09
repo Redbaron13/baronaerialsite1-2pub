@@ -303,7 +303,7 @@ export const services: Service[] = [
     name: "Construction Progress",
     eyebrow: "Jobsite documentation",
     summary:
-      "Repeatable viewpoints so month-over-month progress, staging, and site context are comparable, not a new angle every visit. The sample packet is the North Munn Avenue bridge work over I-280 and the nearby Crossings at Brick Church Station.",
+      "Dated visits let progress, staging, and site context be compared over time. The sample packet is the North Munn Avenue bridge work over I-280 and the nearby Crossings at Brick Church Station.",
     assetId: "bam-c86a54d78ac7542d",
     image: mediaAsset("bam-c86a54d78ac7542d").src,
     deliverables: [

@@ -80,6 +80,8 @@ describe("proofed visible copy", () => {
       /247 townhouse/g,
       /entirely oblique/g,
       /1973/g,
+      /month-over-month/g,
+      /Repeatable viewpoints/g,
     ];
     const hits: string[] = [];
     for (const file of targets) {
