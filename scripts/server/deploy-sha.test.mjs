@@ -48,7 +48,7 @@ test("the deploy workflow is push-to-main only and pins actions", () => {
   assert.match(text, /::error title=Deploy secrets missing::/);
   assert.match(text, /permissions:\n {2}contents: read/);
   assert.match(text, /environment: production/);
-  assert.match(text, /actions\/checkout@11bd71901bbe5b1630ceea73d27597364c9af683/);
+  assert.equal(text.includes("actions/checkout"), false);
   assert.match(text, /tailscale\/github-action@064b10558093f38325e838ddea35486bdc6b1d5c/);
   assert.match(text, /appleboy\/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2/);
   assert.match(text, /tags: tag:ci/);
@@ -59,13 +59,13 @@ test("a SHA is accepted only when it is the tip of origin/main", () => {
   const older = "b".repeat(40);
   const match = spawnSync(
     "bash",
-    ["-c", 'source "$1"; require_exact_tip "$2" "$2"', "bash", script, sha],
+    ["-c", 'source "$1"; require_exact_tip "$2" "$2"', "bash", rootScript, sha],
     { encoding: "utf8" },
   );
   assert.equal(match.status, 0, match.stderr);
   const mismatch = spawnSync(
     "bash",
-    ["-c", 'source "$1"; if require_exact_tip "$2" "$3"; then exit 0; else exit 3; fi', "bash", script, older, sha],
+    ["-c", 'source "$1"; if require_exact_tip "$2" "$3"; then exit 0; else exit 3; fi', "bash", rootScript, older, sha],
     { encoding: "utf8" },
   );
   assert.equal(mismatch.status, 3);
@@ -130,8 +130,11 @@ test("compose project comes from deploy.conf and Portainer labels abort", () => 
   );
   assert.equal(plain.status, 3);
   const rootText = readFileSync(rootScript, "utf8");
-  assert.match(rootText, /git -c safe\.directory="\$repo" -C "\$repo" archive "\$sha"/);
-  assert.match(rootText, /ps -q/);
+  assert.match(rootText, /git -c safe\.directory="\$mirror" -C "\$mirror" archive "\$sha"/);
+  assert.match(rootText, /ps -a -q/);
+  assert.match(rootText, /prev-src/);
+  assert.match(rootText, /mirror\.git/);
+  assert.match(rootText, /release-dir/);
   assert.match(rootText, /\.Image/);
   assert.match(rootText, /rel-\$\{stamp\}/);
   assert.match(rootText, /BAM_STACK_MANAGER/);
@@ -139,5 +142,7 @@ test("compose project comes from deploy.conf and Portainer labels abort", () => 
   assert.equal(rootText.includes("baronaerial-site:previous"), false);
   assert.match(rootText, /SECONDS \+ 120/);
   assert.match(rootText, /\/opt\/bam\/lock/);
-  assert.match(readFileSync(script, "utf8"), /checkout --force --detach/);
+  const deployText = readFileSync(script, "utf8");
+  assert.equal(deployText.includes("git "), false);
+  assert.match(deployText, /exec sudo -- \/opt\/bam\/deploy-root\.sh "\$sha"/);
 });

@@ -108,14 +108,14 @@ Rex installs the reference scripts from `scripts/server/` and keeps them root-ow
 | Path | Owner | Mode | Role |
 | --- | --- | --- | --- |
 | `/opt/bam` | `root:root` | `0755` | Deploy root. |
-| `/opt/bam/deploy.sh` | `root:root` | `0755` | Forced command. Validates the SHA, fetches with the read-only deploy key, accepts only the tip of `origin/main`, checks out that commit with `--force`, then calls sudo once. |
-| `/opt/bam/deploy-root.sh` | `root:root` | `0750` | The only privileged step. Re-validates the SHA, archives that commit into the release directory, builds there, and rolls both images back from the running container image ids. |
+| `/opt/bam/deploy.sh` | `root:root` | `0755` | Forced command. Checks that `$SSH_ORIGINAL_COMMAND` is a 40-character lowercase hex SHA, then runs `sudo /opt/bam/deploy-root.sh`. It does not run git. |
+| `/opt/bam/deploy-root.sh` | `root:root` | `0750` | The only privileged step. Takes the lock, fetches `origin/main` in the root-owned mirror, archives that commit, builds from the archive, and rolls back with the previous source tree. |
+| `/opt/bam/mirror.git` | `root:root` | `0750` | Bare mirror (`git clone --mirror`). The deploy user cannot write its refs. |
 | `/opt/bam/deploy.conf` | `root:root` | `0640` or `0600` | Regular file, not a symlink. Sets `BAM_COMPOSE_PROJECT` and `BAM_STACK_MANAGER=compose`. Parsed with `sed`. Deploy fails if it is missing, wrongly owned, or has a repeated key. |
 | `/opt/bam/lock` | `root:root` | `0700` | Lock directory. `deploy.lock` is created here by root. |
 | `/opt/bam/releases` | `root:root` | `0700` | Timestamped release directories. Each keeps the archived source, image ids, and the compose file that was live before that run. The last five are kept. |
-| `/opt/bam/releases/current/compose.production.yml` | `root:root` | `0640` | The compose file for the running stack. Rex seeds this from the live file before the first deploy. Deploy aborts if it is missing. |
-| `/opt/bam/github_deploy_key` | `deploy:deploy` | `0600` | Read-only GitHub deploy key. |
-| `/opt/bam/src` | `deploy:deploy` | `0750` | Git checkout of this repository. |
+| `/opt/bam/releases/current/src` | `root:root` | `0750` | Full source of the running release, including `compose.production.yml`. Rex seeds this directory from the live layout before the first deploy. Deploy aborts if `compose.production.yml` is missing. |
+| `/opt/bam/github_deploy_key` | `root:root` | `0600` | Read-only GitHub deploy key. Only root uses it. |
 | `/opt/bam/secrets` | `root:bam-app` | `0750` | App secrets. The deploy user is not in `bam-app`. |
 | `/opt/bam/secrets/app.env` | `root:bam-app` | `0640` | `DATABASE_URL` and the other app settings. The site process user can read it. The deploy user cannot. |
 | `/etc/sudoers.d/bam-deploy` | `root:root` | `0440` | One sudoers rule. |
@@ -130,17 +130,19 @@ Defaults!/opt/bam/deploy-root.sh !setenv
 deploy ALL=(root) NOPASSWD: /opt/bam/deploy-root.sh [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]
 ```
 
-`deploy-root.sh` checks the argument again and checks that it is still the tip of `origin/main`. It does not build from the deploy-owned working tree. Root runs `git -c safe.directory=/opt/bam/src -C /opt/bam/src archive` into `/opt/bam/releases/<timestamp>/src` and runs compose with `--project-directory` pointed at that directory. The compose project name and stack manager come from `/opt/bam/deploy.conf`. `BAM_STACK_MANAGER` must be `compose`. The project name must match `^[a-z0-9][a-z0-9_-]{0,62}$`. Deploy fails if `/opt/bam/secrets/app.env` is missing, so compose does not fall back to the embedded database.
+`deploy.sh` does not fetch or check out a repository. `deploy-root.sh` holds `/opt/bam/lock/deploy.lock` and fetches `main` into `/opt/bam/mirror.git`. The tip and ancestor checks use that mirror, not a checkout the deploy user can write. Root then archives the commit into `/opt/bam/releases/<timestamp>/src` and runs compose with `--project-directory` pointed at that directory. The compose project name and stack manager come from `/opt/bam/deploy.conf`. `BAM_STACK_MANAGER` must be `compose`. The project name must match `^[a-z0-9][a-z0-9_-]{0,62}$`. Deploy fails if `/opt/bam/secrets/app.env` is missing or unreadable, so compose does not fall back to the embedded database.
 
 The compose command is `docker compose -p "$BAM_COMPOSE_PROJECT"`. Before it changes containers, the script aborts unless `BAM_STACK_MANAGER=compose`. It also aborts if that project, or the `baronaerial-site` / `baronaerial-outbox` containers, carry Portainer labels (`io.portainer.*`). Leave compose as the default. If Portainer manages the stack, set the manager only after moving the stack to plain compose, or use a Portainer stack webhook instead. This repository does not call a Portainer webhook.
 
-Before the first deploy, copy the live compose file to `/opt/bam/releases/current/compose.production.yml`. The deploy aborts if that snapshot is missing.
+Before the first deploy, copy the live layout, including `compose.production.yml`, to `/opt/bam/releases/current/src/`. The deploy aborts if `releases/current/src/compose.production.yml` is missing. Create the mirror with `git clone --mirror git@github.com:Redbaron13/baronaerialsite1-2pub.git /opt/bam/mirror.git`, owned by root.
 
 ### Rollback
 
-Before building, the privileged script asks `docker compose ps -q` for the running containers and records `docker inspect` `.Image` for the site and outbox services. It also tags those images `baronaerial-site:rel-<stamp>` and `baronaerial-outbox:rel-<stamp>` so a later prune of old release directories does not delete the rollback targets. It stores the live `/version.json` SHA when that file has one, otherwise the SHA in `/opt/bam/releases/current/deployed.sha`. The last five release directories are kept. There is no `:previous` tag.
+Before building, the privileged script asks `docker compose ps -a -q` for the containers, including a stopped outbox, and records `docker inspect` `.Image` for the site and outbox services. It also tags those images `baronaerial-site:rel-<stamp>` and `baronaerial-outbox:rel-<stamp>` so a later prune of old release directories does not delete the rollback targets. It stores the live `/version.json` SHA when that file has one, otherwise the SHA in `/opt/bam/releases/current/deployed.sha`. The last five release directories are kept. There is no `:previous` tag.
 
-If build, startup, or the new `/version.json` check fails, it tags the recorded image ids back onto both image names, starts the saved compose file with the same project name, and checks again. The health check always receives a SHA. After rollback it must report the previous SHA. If no previous SHA was recorded, the running container image ids must equal the recorded ids. Either mismatch prints `rollback health: failed` and the script exits nonzero. A successful rollback prints `rollback health: ok`.
+Each run copies `releases/current/src` to `releases/<timestamp>/prev-src` before it builds. If build, startup, or the new `/version.json` check fails, it tags the recorded image ids back onto both image names and starts the previous tree with `--project-directory releases/<timestamp>/prev-src -f releases/<timestamp>/prev-src/compose.production.yml --no-build`. The health check always receives a SHA. After rollback it must report the previous SHA. If no previous SHA was recorded, the running container image ids must equal the recorded ids. Either mismatch prints `rollback health: failed` and the script exits nonzero. A successful rollback prints `rollback health: ok`.
+
+On success, `releases/current/src` is replaced with the new source, and `releases/current/release-dir` records that stamp. Pruning runs only after that write. It never deletes `releases/current`, the stamp named in `release-dir`, or the run that just succeeded. Failed runs therefore cannot push the last good release out of the five kept directories.
 
 The health check waits up to 120 seconds, with the delay doubling until it reaches 20 seconds. That is longer than the container start period of 20 seconds. Success requires `/version.json` to report the deployed SHA.
 
@@ -149,7 +151,7 @@ To roll back by hand, use the newest directory under `/opt/bam/releases` that co
 ```sh
 sudo docker tag "$(cat /opt/bam/releases/RUN/site.image-id)" baronaerial-site:latest
 sudo docker tag "$(cat /opt/bam/releases/RUN/outbox.image-id)" baronaerial-outbox:latest
-sudo docker compose -p "$(sed -n 's/^BAM_COMPOSE_PROJECT=\(.*\)$/\1/p' /opt/bam/deploy.conf)" --project-directory /opt/bam/releases/RUN --env-file /opt/bam/secrets/app.env -f /opt/bam/releases/RUN/compose.production.yml up -d --no-build
+sudo docker compose -p "$(sed -n 's/^BAM_COMPOSE_PROJECT=\(.*\)$/\1/p' /opt/bam/deploy.conf)" --project-directory /opt/bam/releases/RUN/prev-src --env-file /opt/bam/secrets/app.env -f /opt/bam/releases/RUN/prev-src/compose.production.yml up -d --no-build
 ```
 
 ### Keys and branch protection

@@ -8,12 +8,6 @@ is_sha() {
   [[ "$candidate" =~ ^[0-9a-f]{40}$ ]]
 }
 
-require_exact_tip() {
-  local sha="$1"
-  local tip="$2"
-  is_sha "$sha" && [[ "$sha" == "$tip" ]]
-}
-
 if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then
   return 0
 fi
@@ -24,18 +18,4 @@ if ! is_sha "$sha"; then
   exit 1
 fi
 
-repo="/opt/bam/src"
-remote="git@github.com:Redbaron13/baronaerialsite1-2pub.git"
-
-export GIT_SSH_COMMAND="ssh -i /opt/bam/github_deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
-
-git -C "$repo" remote set-url origin "$remote"
-git -C "$repo" fetch --prune origin main
-tip="$(git -C "$repo" rev-parse origin/main)"
-if ! require_exact_tip "$sha" "$tip"; then
-  echo "rejected: SHA is not the tip of origin/main" >&2
-  exit 1
-fi
-git -C "$repo" checkout --force --detach "$sha"
-
-sudo -- /opt/bam/deploy-root.sh "$sha"
+exec sudo -- /opt/bam/deploy-root.sh "$sha"

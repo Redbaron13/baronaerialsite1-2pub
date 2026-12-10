@@ -8,6 +8,12 @@ is_sha() {
   [[ "$candidate" =~ ^[0-9a-f]{40}$ ]]
 }
 
+require_exact_tip() {
+  local requested="$1"
+  local tip="$2"
+  is_sha "$requested" && [[ "$requested" == "$tip" ]]
+}
+
 project_name_ok() {
   local project="${1-}"
   [[ "$project" =~ ^[a-z0-9][a-z0-9_-]{0,62}$ ]]
@@ -76,16 +82,18 @@ if ! is_sha "$sha"; then
   exit 1
 fi
 
-repo="/opt/bam/src"
+mirror="/opt/bam/mirror.git"
 env_file="/opt/bam/secrets/app.env"
 conf="/opt/bam/deploy.conf"
 releases="/opt/bam/releases"
 lock_dir="/opt/bam/lock"
+remote="git@github.com:Redbaron13/baronaerialsite1-2pub.git"
 site_image="baronaerial-site:latest"
 outbox_image="baronaerial-outbox:latest"
-current_compose="${releases}/current/compose.production.yml"
+current_src="${releases}/current/src"
+current_compose="${current_src}/compose.production.yml"
 
-if [[ ! -f "$env_file" ]]; then
+if [[ ! -f "$env_file" || ! -r "$env_file" ]]; then
   echo "rejected: ${env_file} is missing" >&2
   exit 1
 fi
@@ -101,15 +109,19 @@ if [[ "$stack_manager" != "compose" ]]; then
   exit 1
 fi
 
-tip="$(git -c safe.directory="$repo" -C "$repo" rev-parse origin/main)"
+install -d -m 0700 -o root -g root "$lock_dir"
+exec 9>"${lock_dir}/deploy.lock"
+flock -w 600 9
+
+export GIT_SSH_COMMAND="ssh -i /opt/bam/github_deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+git -c safe.directory="$mirror" -C "$mirror" remote set-url origin "$remote"
+git -c safe.directory="$mirror" -C "$mirror" fetch --prune origin main
+tip="$(git -c safe.directory="$mirror" -C "$mirror" rev-parse refs/heads/main)"
 if [[ "$sha" != "$tip" ]]; then
   echo "rejected: SHA is not the tip of origin/main" >&2
   exit 1
 fi
-
-install -d -m 0700 -o root -g root "$lock_dir"
-exec 9>"${lock_dir}/deploy.lock"
-flock -w 600 9
+git -c safe.directory="$mirror" -C "$mirror" merge-base --is-ancestor "$sha" refs/heads/main
 
 abort_if_portainer() {
   local id labels found
@@ -170,7 +182,7 @@ running_ids_match() {
       site) site_live="$image_id" ;;
       brief-outbox) outbox_live="$image_id" ;;
     esac
-  done < <("${compose[@]}" ps -q)
+  done < <("${compose[@]}" ps -a -q)
   if [[ "$site_recorded" != "absent" && "$site_live" != "$site_recorded" ]]; then
     return 1
   fi
@@ -181,19 +193,18 @@ running_ids_match() {
 
 abort_if_portainer
 
-if [[ ! -f "$current_compose" || -L "$current_compose" ]]; then
-  echo "rejected: ${current_compose} is missing. Seed it from the live compose file before the first deploy." >&2
+if [[ -L "$current_src" || -L "$current_compose" || ! -f "$current_compose" ]]; then
+  echo "rejected: ${current_compose} is missing. Seed releases/current/src from the live layout before the first deploy." >&2
   exit 1
 fi
 
-current_dir="${releases}/current"
-inspect_compose=(docker compose -p "$project" --project-directory "$current_dir" --env-file "$env_file" -f "$current_compose")
+inspect_compose=(docker compose -p "$project" --project-directory "$current_src" --env-file "$env_file" -f "$current_compose")
 
 install -d -m 0700 -o root -g root "$releases"
 stamp="$(date -u +%Y%m%dT%H%M%SZ)"
 run_dir="${releases}/${stamp}"
 mkdir -m 0700 "$run_dir"
-cp "$current_compose" "${run_dir}/compose.production.yml"
+cp -a "$current_src" "${run_dir}/prev-src"
 printf 'absent\n' >"${run_dir}/site.image-id"
 printf 'absent\n' >"${run_dir}/outbox.image-id"
 while IFS= read -r id; do
@@ -210,7 +221,7 @@ while IFS= read -r id; do
       docker tag "$image_id" "baronaerial-outbox:rel-${stamp}"
       ;;
   esac
-done < <("${inspect_compose[@]}" ps -q)
+done < <("${inspect_compose[@]}" ps -a -q)
 
 previous_sha="absent"
 if live_sha="$("${inspect_compose[@]}" exec -T site node -e 'fetch("http://127.0.0.1:3000/version.json").then(async (response) => { if (!response.ok) process.exit(1); const body = await response.json(); process.stdout.write(body.sha || ""); }).catch(() => process.exit(1))')"; then
@@ -218,8 +229,8 @@ if live_sha="$("${inspect_compose[@]}" exec -T site node -e 'fetch("http://127.0
     previous_sha="$live_sha"
   fi
 fi
-if [[ "$previous_sha" == "absent" && -f "${current_dir}/deployed.sha" ]]; then
-  candidate="$(tr -d '[:space:]' <"${current_dir}/deployed.sha")"
+if [[ "$previous_sha" == "absent" && -f "${releases}/current/deployed.sha" ]]; then
+  candidate="$(tr -d '[:space:]' <"${releases}/current/deployed.sha")"
   if is_sha "$candidate"; then
     previous_sha="$candidate"
   fi
@@ -228,28 +239,48 @@ printf '%s\n' "$previous_sha" >"${run_dir}/previous.sha"
 
 source_dir="${run_dir}/src"
 mkdir -m 0700 "$source_dir"
-git -c safe.directory="$repo" -C "$repo" archive "$sha" | tar -x -C "$source_dir"
+git -c safe.directory="$mirror" -C "$mirror" archive "$sha" | tar -x -C "$source_dir"
 new_compose="${source_dir}/compose.production.yml"
 compose=(docker compose -p "$project" --project-directory "$source_dir" --env-file "$env_file" -f "$new_compose")
 
 prune_releases() {
+  local live="" run old
   local -a runs=()
-  local run old
+  local -a prunable=()
+  if [[ -f "${releases}/current/release-dir" ]]; then
+    live="$(tr -d '[:space:]' <"${releases}/current/release-dir")"
+  fi
   while IFS= read -r run; do
+    [[ -z "$run" ]] && continue
     runs+=("$run")
   done < <(find "$releases" -mindepth 1 -maxdepth 1 -type d ! -name current | sort)
-  while [[ "${#runs[@]}" -gt 5 ]]; do
-    old="$(basename "${runs[0]}")"
+  for run in "${runs[@]+"${runs[@]}"}"; do
+    old="$(basename "$run")"
+    if [[ "$run" == "$run_dir" || "$old" == "$live" ]]; then
+      continue
+    fi
+    prunable+=("$run")
+  done
+  while [[ "${#runs[@]}" -gt 5 && "${#prunable[@]}" -gt 0 ]]; do
+    old="$(basename "${prunable[0]}")"
     docker rmi "baronaerial-site:rel-${old}" "baronaerial-outbox:rel-${old}" >/dev/null 2>&1 || true
-    rm -rf "${runs[0]}"
-    runs=("${runs[@]:1}")
+    rm -rf "${prunable[0]}"
+    if [[ "${#prunable[@]}" -gt 1 ]]; then
+      prunable=("${prunable[@]:1}")
+    else
+      prunable=()
+    fi
+    runs=()
+    while IFS= read -r run; do
+      [[ -z "$run" ]] && continue
+      runs+=("$run")
+    done < <(find "$releases" -mindepth 1 -maxdepth 1 -type d ! -name current | sort)
   done
 }
-prune_releases
 
 rollback() {
-  local saved="${run_dir}/compose.production.yml"
-  local saved_dir
+  local saved="${run_dir}/prev-src/compose.production.yml"
+  local saved_dir="${run_dir}/prev-src"
   restore_one() {
     local id_file="$1"
     local name="$2"
@@ -267,7 +298,6 @@ rollback() {
     echo "rollback health: failed" >&2
     return 1
   fi
-  saved_dir="$(dirname "$saved")"
   compose=(docker compose -p "$project" --project-directory "$saved_dir" --env-file "$env_file" -f "$saved")
   if ! "${compose[@]}" up -d --no-build; then
     echo "rollback health: failed" >&2
@@ -309,8 +339,10 @@ if ! wait_for_version "$sha"; then
   fail_deploy
 fi
 
-install -d -m 0700 -o root -g root "${releases}/current"
-cp "$new_compose" "$current_compose"
-chmod 0640 "$current_compose"
+rm -rf "${releases}/current/src"
+cp -a "$source_dir" "${releases}/current/src"
+printf '%s\n' "$stamp" >"${releases}/current/release-dir"
+chmod 0640 "${releases}/current/release-dir"
 printf '%s\n' "$sha" >"${releases}/current/deployed.sha"
 chmod 0640 "${releases}/current/deployed.sha"
+prune_releases
