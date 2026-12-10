@@ -1,5 +1,5 @@
 import { MediaImage } from "@/components/media-image";
-import { seo } from "@/lib/seo";
+import { pageTitle, seo } from "@/lib/seo";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { PageShell } from "@/components/page-shell";
 import { CtaBand } from "@/components/cta-band";
@@ -14,7 +14,8 @@ export const Route = createFileRoute("/work/$slug")({
   component: WorkDetail,
   loader: ({ params }) => {
     const aliases: Record<string, string> = {
-      "jobsite-cut": "bancroft-listing",
+      "bancroft-listing": "hainesport-listing",
+      "jobsite-cut": "hainesport-listing",
       "envelope-close": "water-tower",
       "rail-station": "north-munn-bridge",
       "twilight-neighborhood": "north-munn-bridge",
@@ -37,7 +38,7 @@ export const Route = createFileRoute("/work/$slug")({
   },
   head: ({ loaderData }) =>
     seo({
-      title: `${loaderData?.title ?? "Work"} — Baron Aerial Media`,
+      title: pageTitle(loaderData?.title ?? "Work"),
       description: loaderData?.summary ?? "",
       path: `/work/${loaderData?.slug ?? ""}`,
       image: loaderData?.image,
@@ -92,7 +93,7 @@ function WorkDetail() {
             />
           ))}
           <Button asChild className="mt-6 w-full">
-            <Link to="/contact">Plan a similar mission</Link>
+            <Link to="/contact">Get a Quote</Link>
           </Button>
         </div>
       </section>
@@ -106,8 +107,8 @@ function WorkDetail() {
                 Kuzuri Kijiji. Capture with a purpose.
               </h2>
               <p className="mt-4 max-w-[62ch] text-fg-soft">
-                Kuzuri Kijiji, East Orange — 19 Freeway Drive East, July 6, 2026, 123 frames, 99.7%
-                coverage, 1.24 in/px. The 1973 cooperative townhouses (Beautiful Village) and the
+                Kuzuri Kijiji, East Orange: July 6, 2026, 123 frames, 99.7% coverage, 1.24 in/px.
+                The cooperative townhouses (Beautiful Village) and the
                 surrounding block, near I-280 and the Garden State Parkway. Switch a pattern to see
                 what nadir, crosshatch, and oblique actually do. Paths illustrate capture
                 strategies; they are not a replay of flight telemetry.
@@ -157,7 +158,7 @@ function WorkDetail() {
                   After capture, each frame is aligned to a 3D model. Capture locations and the
                   colored coverage layer describe the source imagery. A mapping packet can include
                   this diagram with the orthomosaic so a GC or planner can see how the model was
-                  built. This still is a reconstruction report from Baron Aerial Media processing —
+                  built. This still is a reconstruction report from Baron Aerial Media processing:
                   the coverage visualization accompanying this site’s mapping packet.
                 </p>
               </div>
@@ -174,7 +175,11 @@ function WorkDetail() {
             poster={
               item.slug === "north-munn-bridge" ? "/media/bridge-film-poster.webp" : item.image
             }
-            alt={item.title}
+            alt={
+              item.slug === "north-munn-bridge"
+                ? "Overhead view of the North Munn Avenue bridge over I-280, with its steel span, an orange barrier, and interstate traffic below."
+                : item.title
+            }
           />
         </section>
       )}

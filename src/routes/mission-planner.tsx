@@ -1,5 +1,5 @@
 import { MediaImage } from "@/components/media-image";
-import { seo } from "@/lib/seo";
+import { pageTitle, seo } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -11,9 +11,9 @@ export const Route = createFileRoute("/mission-planner")({
   component: PlannerPage,
   head: () =>
     seo({
-      title: "Mission Planner — Baron Aerial Media",
+      title: pageTitle("Mission Planner"),
       description:
-        "Not sure what you need? Pick the closest goal and we’ll point you to the right workflow.",
+        "Not sure what you need? Pick the closest goal to see the right workflow.",
       path: "/mission-planner",
     }),
 });
@@ -27,7 +27,7 @@ function PlannerPage() {
       <PageHero
         eyebrow="Mission Planner"
         title="Not sure what you need? Start here."
-        lead="Pick the closest goal. We’ll point you to the right workflow, typical deliverables, and the next step — then the brief captures the operating details."
+        lead="Pick the closest goal to see the right workflow, typical deliverables, and the next step. Then the brief captures the operating details."
       />
 
       <section className="site-container pb-20">
@@ -75,7 +75,7 @@ function PlannerPage() {
               </Link>
             </Button>
             <Button asChild variant="ghost">
-              <Link to="/contact">Plan this mission</Link>
+              <Link to="/contact">Get a Quote</Link>
             </Button>
           </div>
         </div>

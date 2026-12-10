@@ -1,9 +1,19 @@
-import { seo } from "@/lib/seo";
-import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { QUOTE_TITLE, seo } from "@/lib/seo";
+import { createFileRoute, useRouterState } from "@tanstack/react-router";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { PageHero, PageShell } from "@/components/page-shell";
 import { disclaimer, services } from "@/data/site";
+import {
+  firstQuoteError,
+  prefillQuote,
+  quoteAudiences,
+  quoteFailureMessage,
+  quoteFieldErrors,
+  quoteSuccessMessage,
+  scopeOptions,
+  type QuoteAudienceId,
+} from "@/lib/quote-form";
 import { submitBrief } from "@/lib/submit-brief";
 import { cn } from "@/lib/utils";
 
@@ -11,174 +21,141 @@ export const Route = createFileRoute("/contact")({
   component: ContactPage,
   head: () =>
     seo({
-      title: "Plan a Drone Mission — Baron Aerial Media",
+      title: QUOTE_TITLE,
       description: "A short mission-discovery brief: objective, site, airspace, and deliverables.",
       path: "/contact",
     }),
 });
 
-const STEPS = ["Objective", "Site + Timing", "Outputs", "Contact"] as const;
-const DELIVERABLES = [
-  "Photos",
-  "Video",
-  "3D model",
-  "Orthomosaic",
-  "Report",
-  "Matterport",
-] as const;
+const SUBMIT_TIMEOUT_MS = 20000;
 
 function ContactPage() {
-  const [step, setStep] = useState(0);
+  const searchStr = useRouterState({ select: (s) => s.location.searchStr });
+  const initial = prefillQuote(searchStr);
+  const [audience, setAudience] = useState(initial.audience);
+  const [mission, setMission] = useState(initial.mission);
+  const [packageChoice, setPackageChoice] = useState(initial.package);
+  const [deliverables, setDeliverables] = useState<string[]>([]);
   const [status, setStatus] = useState<"idle" | "sending" | "ok" | "err">("idle");
-  const [note, setNote] = useState("");
-  const [dels, setDels] = useState<string[]>([]);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [down, setDown] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const fields = useRef<Record<string, HTMLElement | null>>({});
   const submissionId = useRef("");
-  const loaded = useRef(false);
-  useEffect(() => {
-    submissionId.current = crypto.randomUUID();
-    try {
-      const saved = sessionStorage.getItem("bam-mission-draft-v1");
-      if (saved) {
-        const draft = JSON.parse(saved);
-        for (const [name, value] of Object.entries(draft.fields ?? {})) {
-          const field = formRef.current?.elements.namedItem(name);
-          if (
-            field instanceof HTMLInputElement ||
-            field instanceof HTMLTextAreaElement ||
-            field instanceof HTMLSelectElement
-          )
-            field.value = String(value);
-        }
-        setStep(Math.min(3, Math.max(0, Number(draft.step) || 0)));
-        setDels(
-          Array.isArray(draft.deliverables)
-            ? draft.deliverables.filter((d: string) =>
-                DELIVERABLES.includes(d as (typeof DELIVERABLES)[number]),
-              )
-            : [],
-        );
-        if (typeof draft.submissionId === "string") submissionId.current = draft.submissionId;
-      }
-    } catch {
-      /* Storage may be disabled; the form still works. */
-    }
-    loaded.current = true;
-  }, []);
-  const saveDraft = useCallback(() => {
-    if (!loaded.current || !formRef.current) return;
-    try {
-      const fields = Object.fromEntries(new FormData(formRef.current).entries());
-      delete fields._gotcha;
-      sessionStorage.setItem(
-        "bam-mission-draft-v1",
-        JSON.stringify({ fields, step, deliverables: dels, submissionId: submissionId.current }),
-      );
-    } catch {
-      /* Private browsing and full storage must not interrupt a brief. */
-    }
-  }, [step, dels]);
-  useEffect(() => {
-    saveDraft();
-  }, [saveDraft]);
 
-  function validateStep(currentStep: number): boolean {
-    const form = formRef.current;
-    if (!form) return false;
+  useEffect(() => {
+    if (!submissionId.current) submissionId.current = crypto.randomUUID();
+    const fromLink = prefillQuote(searchStr);
+    if (fromLink.audience) setAudience(fromLink.audience);
+    if (fromLink.mission) setMission(fromLink.mission);
+    if (fromLink.package) setPackageChoice(fromLink.package);
+    const options = scopeOptions(fromLink.mission, services);
+    if (fromLink.package && options.includes(fromLink.package)) setDeliverables([fromLink.package]);
+  }, [searchStr]);
+
+  function focusFirst(next: Record<string, string>) {
+    const key = firstQuoteError(next);
+    if (key) fields.current[key]?.focus();
+  }
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
     const data = new FormData(form);
-    const message =
-      currentStep === 0 && !String(data.get("mission_type") || "").trim()
-        ? "Choose the mission type before continuing."
-        : currentStep === 0 && !String(data.get("location") || "").trim()
-          ? "Enter the project location before continuing."
-          : currentStep === 0 && !String(data.get("timing") || "").trim()
-            ? "Choose when you need the mission before continuing."
-            : currentStep === 2 && dels.length === 0
-              ? "Choose at least one deliverable before continuing."
-              : "";
-    setNote(message);
-    setStatus(message ? "err" : "idle");
-    return !message;
-  }
-
-  function continueBrief() {
-    if (validateStep(step)) setStep((current) => Math.min(3, current + 1));
-  }
-
-  async function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const fd = new FormData(e.currentTarget);
+    const nextErrors = quoteFieldErrors({
+      audience,
+      location: String(data.get("location") || ""),
+      name: String(data.get("name") || ""),
+      email: String(data.get("email") || ""),
+    });
+    setErrors(nextErrors);
+    setDown(false);
+    if (Object.keys(nextErrors).length) {
+      setStatus("err");
+      focusFirst(nextErrors);
+      return;
+    }
+    const audienceLabel =
+      quoteAudiences.find((item) => item.id === audience)?.label ?? "Other";
     setStatus("sending");
     try {
-      const res = await submitBrief({
-        data: {
-          submissionId: submissionId.current,
-          gotcha: String(fd.get("_gotcha") || ""),
-          missionType: String(fd.get("mission_type") || ""),
-          location: String(fd.get("location") || ""),
-          timing: String(fd.get("timing") || ""),
-          siteDetail: String(fd.get("site_detail") || ""),
-          airspace: String(fd.get("airspace") || ""),
-          targetDate: String(fd.get("target_date") || ""),
-          deliverables: dels,
-          usage: String(fd.get("usage") || ""),
-          budget: String(fd.get("budget") || ""),
-          name: String(fd.get("name") || ""),
-          email: String(fd.get("email") || ""),
-          phone: String(fd.get("phone") || ""),
-          company: String(fd.get("company") || ""),
-        },
-      });
-      if ("conflict" in res && res.conflict) {
-        submissionId.current = crypto.randomUUID();
-        saveDraft();
-      }
+      const res = await Promise.race([
+        submitBrief({
+          data: {
+            submissionId: submissionId.current,
+            gotcha: String(data.get("_gotcha") || ""),
+            missionType: audienceLabel,
+            mission,
+            package: packageChoice,
+            location: String(data.get("location") || ""),
+            timing: "",
+            siteDetail: "",
+            airspace: "",
+            targetDate: String(data.get("target_date") || ""),
+            deliverables,
+            usage: String(data.get("usage") || ""),
+            budget: "",
+            name: String(data.get("name") || ""),
+            email: String(data.get("email") || ""),
+            phone: String(data.get("phone") || ""),
+            company: String(data.get("company") || ""),
+          },
+        }),
+        new Promise<never>((_, reject) => {
+          setTimeout(() => reject(new Error("timeout")), SUBMIT_TIMEOUT_MS);
+        }),
+      ]);
+      if ("conflict" in res && res.conflict) submissionId.current = crypto.randomUUID();
       if (res.ok) {
-        try {
-          sessionStorage.removeItem("bam-mission-draft-v1");
-        } catch {
-          /* optional storage */
-        }
         setStatus("ok");
-        setNote(
-          "Brief received. We’ll review objective, site, airspace, and outputs, then follow up.",
-        );
+        setDown(false);
+      } else if (res.fields && Object.keys(res.fields).length) {
+        const serverErrors: Record<string, string> = {};
+        for (const [key, messages] of Object.entries(res.fields)) {
+          const message = Array.isArray(messages) ? messages[0] : "";
+          if (message) serverErrors[key === "missionType" ? "audience" : key] = message;
+        }
+        setErrors(serverErrors);
+        setStatus("err");
+        setDown(false);
+        focusFirst(serverErrors);
       } else {
         setStatus("err");
-        setNote(res.error || "Something went wrong.");
+        setDown(true);
       }
     } catch (error) {
       console.error("[mission-brief] Submission failed.", error);
       setStatus("err");
-      setNote("We could not send your brief. Please try again shortly.");
+      setDown(true);
     }
   }
+
+  const options = scopeOptions(mission, services);
 
   return (
     <PageShell tone="light">
       <PageHero
         eyebrow="Mission discovery"
-        title="Tell us what you’re trying to accomplish."
-        lead="This brief is built for real mission planning — objective, site, airspace, and deliverables — not just a name and email."
+        title="Send the site and what you need to see."
+        lead="This brief is built for real mission planning: objective, site, airspace, and deliverables, not just a name and email."
       />
 
-      <section className="site-container grid items-start gap-8 pb-20 lg:grid-cols-[1.3fr_0.9fr]">
+      <section className="site-container pb-20">
         {status === "ok" ? (
           <div
             role="status"
             aria-live="polite"
-            className="rounded-xl bg-fg p-8 shadow-[0_0_0_1px_var(--color-paper-line)]"
+            className="max-w-xl rounded-xl bg-fg p-8 shadow-[0_0_0_1px_var(--color-paper-line)]"
           >
-            <p className="eyebrow">Brief sent</p>
-            <h2 className="mt-2 text-3xl">We’ll review the mission.</h2>
-            <p className="mt-3 text-ink-muted">{note}</p>
+            <h2 className="text-3xl">The brief is in.</h2>
+            <p className="mt-3 text-ink-muted">{quoteSuccessMessage}</p>
           </div>
         ) : (
           <form
             ref={formRef}
             onSubmit={onSubmit}
-            onChange={saveDraft}
-            className="rounded-xl bg-fg p-6 shadow-[0_0_0_1px_var(--color-paper-line)] md:p-8"
+            noValidate
+            className="max-w-xl rounded-xl bg-fg p-6 shadow-[0_0_0_1px_var(--color-paper-line)] md:p-8"
           >
             <input
               type="text"
@@ -188,246 +165,201 @@ function ContactPage() {
               aria-hidden="true"
               className="absolute -left-[9999px] h-0 w-0 opacity-0"
             />
-            <p className="mb-4 text-xs text-ink-muted">
-              Draft saved in this browser tab until submission. Close the tab to discard it.
-            </p>
-            <p className="sr-only" role="status" aria-live="polite">
-              Step {step + 1} of 4: {STEPS[step]}
-            </p>
-            <nav className="mb-6 flex flex-wrap gap-2" aria-label="Mission brief steps">
-              {STEPS.map((label, i) => (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={() => {
-                    if (i <= step) {
-                      setStep(i);
-                    } else if (i === step + 1 && validateStep(step)) {
-                      setStep(i);
-                    }
+            <p className="sr-only">Leave this field empty</p>
+
+            <div className="grid gap-5">
+              <Field
+                label="Who is this for?"
+                htmlFor="audience"
+                error={errors.audience}
+              >
+                <select
+                  id="audience"
+                  name="audience"
+                  className="field-input min-h-11"
+                  value={audience}
+                  aria-invalid={errors.audience ? true : undefined}
+                  ref={(node) => {
+                    fields.current.audience = node;
                   }}
-                  aria-current={i === step ? "step" : undefined}
-                  className={cn(
-                    "inline-flex min-h-10 items-center gap-2 rounded-pill px-3 font-display text-sm font-semibold",
-                    i === step ? "bg-green-deep text-fg" : "bg-paper-2 text-ink-muted",
-                  )}
+                  onChange={(event) => {
+                    const id = event.target.value as QuoteAudienceId | "";
+                    setAudience(id);
+                    const match = quoteAudiences.find((item) => item.id === id);
+                    setMission(match?.mission ?? "");
+                    setDeliverables([]);
+                  }}
                 >
-                  <span className="grid size-5 place-items-center rounded-full bg-ink/10 text-[0.7rem]">
-                    {i + 1}
-                  </span>
-                  {label}
-                </button>
-              ))}
-            </nav>
-
-            <div className={cn("grid gap-5", step !== 0 && "hidden")}>
-              <Field label="What type of mission are you planning?" htmlFor="mtype">
-                <select id="mtype" name="mission_type" className="field-input">
-                  <option value="">Select one…</option>
-                  {services.map((s) => (
-                    <option key={s.slug}>{s.name}</option>
+                  <option value="">Select one</option>
+                  {quoteAudiences.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.label}
+                    </option>
                   ))}
-                  <option>Other</option>
                 </select>
               </Field>
-              <Field label="Where is the project located?" htmlFor="loc">
+
+              <Field
+                label="Property address or town"
+                htmlFor="location"
+                error={errors.location}
+              >
                 <input
-                  id="loc"
+                  id="location"
                   name="location"
-                  className="field-input"
-                  placeholder="Address, city, or general area"
+                  autoComplete="street-address"
+                  required
+                  aria-invalid={errors.location ? true : undefined}
+                  ref={(node) => {
+                    fields.current.location = node;
+                  }}
+                  className="field-input min-h-11"
                 />
               </Field>
-              <Field label="When do you need the mission performed?" htmlFor="timing">
-                <select id="timing" name="timing" className="field-input">
-                  <option value="">Select one…</option>
-                  <option>Specific date</option>
-                  <option>Flexible window</option>
-                  <option>Recurring progress tracking</option>
-                </select>
-              </Field>
-            </div>
 
-            <div className={cn("grid gap-5", step !== 1 && "hidden")}>
-              <Field label="Tell us about the site" htmlFor="site">
-                <textarea
-                  id="site"
-                  name="site_detail"
-                  rows={3}
-                  className="field-input"
-                  placeholder="Property size, structures, access, anything unusual…"
-                />
-              </Field>
-              <Field label="Airspace, LAANC, waivers, or access constraints?" htmlFor="airspace">
-                <input
-                  id="airspace"
-                  name="airspace"
-                  className="field-input"
-                  placeholder="Near EWR / TEB / LGA, LAANC grid, waiver or SGI likely, HOA, gated…"
-                />
-              </Field>
-              <Field label="Target date or window" htmlFor="date">
-                <input
-                  id="date"
-                  name="target_date"
-                  className="field-input"
-                  placeholder="e.g. week of Sep 8, or flexible"
-                />
-              </Field>
-            </div>
-
-            <div className={cn("grid gap-5", step !== 2 && "hidden")}>
-              <fieldset>
-                <legend className="mb-2 font-display text-sm font-semibold text-ink-text">
-                  Which deliverables do you want?
-                </legend>
-                <div className="flex flex-wrap gap-2">
-                  {DELIVERABLES.map((d) => {
-                    const on = dels.includes(d);
-                    return (
-                      <label
-                        key={d}
-                        className={cn(
-                          "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-pill px-4 font-display text-sm font-semibold",
-                          on ? "bg-green-deep text-fg" : "bg-paper-2 text-ink-muted",
-                        )}
-                      >
-                        <input
-                          type="checkbox"
-                          className="size-4 accent-green-deep"
-                          checked={on}
-                          onChange={() =>
-                            setDels((cur) => (on ? cur.filter((x) => x !== d) : [...cur, d]))
-                          }
-                        />
-                        {d}
-                      </label>
-                    );
-                  })}
-                </div>
-              </fieldset>
-              <Field label="How will the deliverables be used?" htmlFor="usage">
-                <input
-                  id="usage"
-                  name="usage"
-                  className="field-input"
-                  placeholder="Listing, marketing, permitting, progress, insurance…"
-                />
-              </Field>
-              <Field label="Budget range (optional)" htmlFor="budget">
-                <input
-                  id="budget"
-                  name="budget"
-                  className="field-input"
-                  placeholder="Helps us recommend the right workflow"
-                />
-              </Field>
-            </div>
-
-            <div className={cn("grid gap-5", step !== 3 && "hidden")}>
-              <Field label="Your name" htmlFor="name">
+              <Field label="Name" htmlFor="name" error={errors.name}>
                 <input
                   id="name"
                   name="name"
                   autoComplete="name"
                   required
-                  className="field-input"
-                  placeholder="First and last"
+                  aria-invalid={errors.name ? true : undefined}
+                  ref={(node) => {
+                    fields.current.name = node;
+                  }}
+                  className="field-input min-h-11"
                 />
               </Field>
-              <Field label="Email" htmlFor="email">
+
+              <Field label="Email" htmlFor="email" error={errors.email}>
                 <input
                   id="email"
                   name="email"
-                  autoComplete="email"
                   type="email"
+                  autoComplete="email"
                   required
-                  className="field-input"
-                  placeholder="you@company.com"
+                  aria-invalid={errors.email ? true : undefined}
+                  ref={(node) => {
+                    fields.current.email = node;
+                  }}
+                  className="field-input min-h-11"
                 />
               </Field>
-              <Field label="Phone (optional)" htmlFor="phone">
+
+              <Field label="Phone" htmlFor="phone" hint="Fastest way to get a quote.">
                 <input
                   id="phone"
                   name="phone"
-                  autoComplete="tel"
                   type="tel"
-                  className="field-input"
-                  placeholder="(   )   -    "
+                  autoComplete="tel"
+                  aria-describedby="phone-hint"
+                  className="field-input min-h-11"
                 />
               </Field>
-              <Field label="Company (optional)" htmlFor="company">
-                <input
-                  id="company"
-                  name="company"
-                  autoComplete="organization"
-                  className="field-input"
-                  placeholder="Company or brokerage"
-                />
-              </Field>
-              <p className="text-sm text-paper-muted">{disclaimer}</p>
             </div>
 
-            <div className="mt-6 flex flex-wrap justify-between gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                className={step === 0 ? "invisible" : ""}
-                onClick={() => setStep((s) => Math.max(0, s - 1))}
-              >
-                Back
+            <details className="mt-6 rounded-lg border border-paper-line px-4 py-2">
+              <summary className="min-h-11 cursor-pointer py-3 font-display text-sm font-semibold text-ink-text">
+                Add project details (optional)
+              </summary>
+              <div className="grid gap-5 pb-4">
+                <Field label="Target date or deadline" htmlFor="target-date">
+                  <input id="target-date" name="target_date" className="field-input min-h-11" />
+                </Field>
+                {options.length ? (
+                  <fieldset>
+                    <legend className="mb-2 font-display text-sm font-semibold text-ink-text">
+                      Which deliverables do you want?
+                    </legend>
+                    <div className="flex flex-wrap gap-2">
+                      {options.map((item) => {
+                        const on = deliverables.includes(item);
+                        return (
+                          <label
+                            key={item}
+                            className={cn(
+                              "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-pill px-4 font-display text-sm font-semibold",
+                              on ? "bg-green-deep text-fg" : "bg-paper-2 text-ink-muted",
+                            )}
+                          >
+                            <input
+                              type="checkbox"
+                              className="size-4 accent-green-deep"
+                              checked={on}
+                              onChange={() =>
+                                setDeliverables((current) =>
+                                  on ? current.filter((entry) => entry !== item) : [...current, item],
+                                )
+                              }
+                            />
+                            {item}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+                ) : null}
+                <Field label="What should the imagery help you decide?" htmlFor="usage">
+                  <textarea id="usage" name="usage" rows={3} className="field-input" />
+                </Field>
+                <Field label="Company or organization" htmlFor="company">
+                  <input
+                    id="company"
+                    name="company"
+                    autoComplete="organization"
+                    className="field-input min-h-11"
+                  />
+                </Field>
+              </div>
+            </details>
+
+            <div className="mt-6">
+              <Button type="submit" disabled={status === "sending"} className="min-h-11">
+                {status === "sending" ? "Sending" : "Send Quote Request"}
               </Button>
-              {step < 3 ? (
-                <Button type="button" onClick={continueBrief}>
-                  Continue Mission Brief
-                </Button>
-              ) : (
-                <Button type="submit" disabled={status === "sending"}>
-                  {status === "sending" ? "Sending…" : "Send Mission Brief"}
-                </Button>
-              )}
+              <p className="mt-3 text-sm text-paper-muted">No obligation.</p>
+              <p className="mt-3 text-sm text-paper-muted">{disclaimer}</p>
             </div>
-            {status === "err" ? (
-              <p role="alert" className="mt-4 text-sm text-red-700">
-                {note}
-              </p>
-            ) : null}
+
+            {down ? <QuoteFailure /> : null}
           </form>
         )}
-
-        <aside className="rounded-xl bg-ink p-8 text-fg-soft">
-          <p className="eyebrow">What happens next</p>
-          <h2 className="mt-2 text-2xl text-fg">A useful conversation starts with the mission.</h2>
-          <p className="mt-3 text-sm">
-            We review your objective, location, timing, airspace, and desired outputs, then
-            determine what’s operationally feasible and which workflow fits.
-          </p>
-          <ol className="mt-6 grid gap-4">
-            {[
-              "Review objective",
-              "Check site + airspace",
-              "Define scope + deliverables",
-              "Schedule mission or consultation",
-            ].map((item, i) => (
-              <li key={item} className="flex gap-3 font-display">
-                <span className="text-green">0{i + 1}</span>
-                <span className="text-fg">{item}</span>
-              </li>
-            ))}
-          </ol>
-        </aside>
       </section>
     </PageShell>
+  );
+}
+
+function QuoteFailure() {
+  const email = "sales@baronaerial.com";
+  const phone = "+1 (551) 332-9929";
+  const [beforeEmail, afterEmail] = quoteFailureMessage.split(email);
+  const [between, afterPhone] = afterEmail.split(phone);
+  return (
+    <p role="alert" className="mt-4 text-sm text-red-700">
+      {beforeEmail}
+      <a className="underline" href={`mailto:${email}`}>
+        {email}
+      </a>
+      {between}
+      <a className="underline" href="tel:+15513329929">
+        {phone}
+      </a>
+      {afterPhone}
+    </p>
   );
 }
 
 function Field({
   label,
   htmlFor,
+  hint,
+  error,
   children,
 }: {
   label: string;
   htmlFor: string;
+  hint?: string;
+  error?: string;
   children: ReactNode;
 }) {
   return (
@@ -436,6 +368,16 @@ function Field({
         {label}
       </label>
       {children}
+      {hint ? (
+        <p id="phone-hint" className="text-sm text-paper-muted">
+          {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={`${htmlFor}-error`} role="alert" className="text-sm text-red-700">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { MediaImage } from "@/components/media-image";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/reveal";
+import { TrademarkText } from "@/components/trademark";
 import { OrthoStageLazy } from "@/components/webgl/lazy";
 import { FieldClip } from "@/components/field-film";
 import { brand, deliverableOptions } from "@/data/site";
@@ -13,7 +14,7 @@ export function DeliverablesSection({ tone = "dark" }: { tone?: "dark" | "light"
     <section className={cn("py-20 md:py-28", light ? "bg-paper" : "border-t border-line")}>
       <div className="site-container">
         <Reveal>
-          <p className="eyebrow">Process + Deliver — the product the client files</p>
+          <p className="eyebrow">Process + Deliver: the product the client files</p>
           <h2
             className={cn(
               "mt-3 max-w-[22ch] text-[clamp(1.9rem,4vw,3.1rem)]",
@@ -23,10 +24,10 @@ export function DeliverablesSection({ tone = "dark" }: { tone?: "dark" | "light"
             Flying is half the job. This is the other half.
           </h2>
           <p className={cn("lead mt-4 max-w-[62ch]", light ? "text-ink-muted" : "text-fg-soft")}>
-            {brand.altTagline}. After the aircraft is down, frames are culled, aligned,
+            <TrademarkText text={brand.altTagline} />. After the aircraft is down, frames are culled, aligned,
             reconstructed, and packed to the specification in the brief. 3D site models and
-            construction tracking live here — not as decoration, as the reason the flight was
-            planned.
+            flythroughs and construction tracking live here as the reason the flight was planned,
+            not as decoration.
           </p>
         </Reveal>
 
@@ -76,7 +77,7 @@ export function DeliverablesSection({ tone = "dark" }: { tone?: "dark" | "light"
             <FieldClip
               src="/media/overpass.mp4"
               poster="/media/bridge-film-poster.webp"
-              alt="Nadir hold over the North Munn Avenue Bridge over I-280"
+              alt="Overhead view of the North Munn Avenue bridge over I-280, with its steel span, an orange barrier, and interstate traffic below."
             />
             <div className="mt-3 grid grid-cols-3 gap-2">
               {[
@@ -115,11 +116,10 @@ export function DeliverablesSection({ tone = "dark" }: { tone?: "dark" | "light"
                 light ? "text-ink-muted" : "text-fg-soft",
               )}
             >
-              A 7.5-second nadir hold over NJDOT’s $20.3 million North Munn Avenue Bridge
-              replacement over I-280 — steel, orange barrier, live interstate lanes — alongside
-              daylight aerial stills of The Crossings: Embark apartments at Brick Church station and
-              the new ShopRite. Same geography, two deliverables: the reconstruction, and the
-              redevelopment it sits in. Scheduled through spring 2028.
+              A 7.5-second overhead hold on the North Munn Avenue bridge work over I-280 shows the
+              steel, an orange barrier, and live interstate lanes. Daylight aerial stills show the
+              apartments and grocery store near Brick Church station. Both were shot in the same
+              neighborhood.
             </p>
             <Link
               to="/work/$slug"

@@ -10,7 +10,7 @@
       "reviewMethod": "Visual review of repository asset",
       "id": "bam-5a22d066e92cd5be",
       "src": "/media/jobsite.webp",
-      "sha256": "5a22d066e92cd5be67a4fd26757df34796c7cf7b9a21b42736da9d8af331f8c7",
+      "sha256": "8d1066674e71fbb580a8bb18eacb54ce266fd152006963df30f4b1ad68ce07d3",
       "width": 1800,
       "height": 1257,
       "variants": [
@@ -18,25 +18,25 @@
           "src": "/media/responsive/bam-5a22d066e92cd5be-400.webp",
           "width": 400,
           "height": 279,
-          "bytes": 18674
+          "bytes": 15856
         },
         {
           "src": "/media/responsive/bam-5a22d066e92cd5be-800.webp",
           "width": 800,
           "height": 559,
-          "bytes": 43304
+          "bytes": 36336
         },
         {
           "src": "/media/responsive/bam-5a22d066e92cd5be-1200.webp",
           "width": 1200,
           "height": 838,
-          "bytes": 70182
+          "bytes": 56566
         },
         {
           "src": "/media/responsive/bam-5a22d066e92cd5be-1800.webp",
           "width": 1800,
           "height": 1257,
-          "bytes": 104660
+          "bytes": 92520
         }
       ]
     },
@@ -48,7 +48,7 @@
       "reviewedAt": "2026-09-07",
       "reviewMethod": "Visual review of repository asset",
       "id": "bam-175de012cb710326",
-      "src": "/media/bancroft-curb.webp",
+      "src": "/media/hainesport-curb.webp",
       "sha256": "175de012cb71032693b7223eaaa934a183abaa2f13023cb2eec2e65d20e9da68",
       "width": 1600,
       "height": 918,
@@ -79,7 +79,7 @@
       "reviewedAt": "2026-09-07",
       "reviewMethod": "Visual review of repository asset",
       "id": "bam-44415de6569d82d9",
-      "src": "/media/bancroft-aerial.webp",
+      "src": "/media/hainesport-aerial.webp",
       "sha256": "44415de6569d82d9abbc292b72d37c98ffc332676ab04d26c0b89d1cba8fcc17",
       "width": 2560,
       "height": 1280,
@@ -1219,8 +1219,8 @@
   },
   "paths": {
     "/media/jobsite.webp": "bam-5a22d066e92cd5be",
-    "/media/bancroft-curb.webp": "bam-175de012cb710326",
-    "/media/bancroft-aerial.webp": "bam-44415de6569d82d9",
+    "/media/hainesport-curb.webp": "bam-175de012cb710326",
+    "/media/hainesport-aerial.webp": "bam-44415de6569d82d9",
     "/media/work-residential.webp": "bam-a2ebc099d9de9f4f",
     "/media/work-tower.webp": "bam-b5be954c2e493676",
     "/media/svc-solar.webp": "bam-0779bcea72080181",

@@ -1,5 +1,5 @@
 import { MediaImage } from "@/components/media-image";
-import { seo } from "@/lib/seo";
+import { pageTitle, seo } from "@/lib/seo";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { PageShell } from "@/components/page-shell";
 import { CtaBand } from "@/components/cta-band";
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/capabilities/$slug")({
   },
   head: ({ loaderData }) =>
     seo({
-      title: `${loaderData?.name ?? "Capability"} — Baron Aerial Media`,
+      title: pageTitle(loaderData?.name ?? "Capability"),
       description: loaderData?.summary ?? "",
       path: `/capabilities/${loaderData?.slug ?? ""}`,
       image: loaderData?.image,
@@ -49,7 +49,7 @@ function ServicePage() {
           <p className="lead">{service.summary}</p>
           <div>
             <Button asChild>
-              <Link to="/contact">Plan a Mission</Link>
+              <Link to="/contact">Get a Quote</Link>
             </Button>
           </div>
         </div>
@@ -105,8 +105,7 @@ function ServicePage() {
                 Last light over the block.
               </h2>
               <p className="mt-4 max-w-[54ch] text-fg-soft">
-                Daylight promotional footage of Embark apartments and the new ShopRite at The
-                Crossings. Listing film is a deliverable, not a leftover clip from stills. Ground
+                Daylight footage of the apartments and grocery store near Brick Church station. Listing film is a deliverable, not a leftover clip from stills. Ground
                 photography cannot show how a property sits in its block. Altitude can.
               </p>
             </div>
@@ -114,7 +113,7 @@ function ServicePage() {
               <FieldClip
                 src="/media/neighborhood-film.mp4"
                 poster="/media/neighborhood-film.webp"
-                alt="Daylight promotional flyover of Embark apartments and ShopRite at The Crossings"
+                alt="Daylight aerial view of the apartments and grocery store near Brick Church station."
               />
             </div>
           </div>
@@ -130,8 +129,7 @@ function ServicePage() {
                 I-280 overhead. Brick Church below it.
               </h2>
               <p className="mt-4 max-w-[54ch] text-fg-soft">
-                Repeatable viewpoints of NJDOT’s North Munn Avenue Bridge replacement over I-280,
-                alongside daylight aerial context of The Crossings at Brick Church Station. Repeat
+                Dated aerial views of the North Munn Avenue bridge work over I-280, alongside daylight aerial context of The Crossings at Brick Church Station. Repeat
                 visits can support comparison sets when capture dates and viewpoints are matched.
               </p>
             </div>
@@ -140,7 +138,7 @@ function ServicePage() {
                 <FieldClip
                   src="/media/overpass.mp4"
                   poster="/media/bridge-film-poster.webp"
-                  alt="Nadir hold over the North Munn Avenue Bridge over I-280"
+                  alt="Overhead view of the North Munn Avenue bridge over I-280, with its steel span, an orange barrier, and interstate traffic below."
                 />
               </div>
               <div className="media-frame overflow-hidden rounded-md">
@@ -160,7 +158,7 @@ function ServicePage() {
           <div className="site-container">
             <p className="eyebrow">Photogrammetry, on Kuzuri Kijiji</p>
             <h2 className="mt-3 max-w-[22ch] text-[clamp(1.7rem,3vw,2.6rem)] text-fg">
-              Pattern is a decision — not a style filter.
+              Pattern is a decision, not a style filter.
             </h2>
             <p className="mt-4 max-w-[62ch] text-fg-soft">
               Compare illustrative nadir, crosshatch, and orbit patterns over the Kuzuri Kijiji
@@ -182,7 +180,7 @@ function ServicePage() {
                 <p className="mt-3 text-fg-soft">
                   After the flight, overlapping frames are aligned. The source coverage
                   visualization helps explain how imagery covers the site. This is what a mapping
-                  deliverable can include alongside the orthomosaic — so a GC or planner can see how
+                  deliverable can include alongside the orthomosaic, so a GC or planner can see how
                   the model was built, not just the flattened map.
                 </p>
               </div>

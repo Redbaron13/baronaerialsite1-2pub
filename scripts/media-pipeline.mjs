@@ -31,7 +31,7 @@ const FFMPEG = "/usr/local/bin/ffmpeg";
 const jobs = [
   {
     jobId: "BAM-EO-CROSSINGS-202606",
-    title: "Embark + ShopRite at The Crossings",
+    title: "Grocery store build, East Orange",
     files: [
       {
         n: "01",
@@ -98,17 +98,17 @@ const jobs = [
     ],
   },
   {
-    jobId: "BAM-HAIN-BANCROFT-2023",
+    jobId: "BAM-HAINESPORT-2023",
     title: "Hainesport Residential Listing",
     files: [
       {
         n: "01",
         role: "aerial",
         kind: "still",
-        web: "public/media/bancroft-aerial.webp",
-        original: "attachments/8-Bancroft-Lane-04242023_143506.jpg",
+        web: "public/media/hainesport-aerial.webp",
+        original: "attachments/hainesport-listing-20230424-143506.jpg",
       },
-      { n: "02", role: "curb", kind: "still", web: "public/media/bancroft-curb.webp" },
+      { n: "02", role: "curb", kind: "still", web: "public/media/hainesport-curb.webp" },
     ],
   },
   {

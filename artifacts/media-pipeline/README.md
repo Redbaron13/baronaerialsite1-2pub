@@ -7,9 +7,9 @@ Shared identifier: `BAM-{SITE}-{JOB}-{YYYYMM}_{seq}_{role}`
 
 | Identifier | Job | Role | R2 | Web |
 |---|---|---|---:|---:|
-| `BAM-EO-CROSSINGS-202606_01_promo-aerial` | Embark + ShopRite at The Crossings | promo-aerial | 2800 KB | 2800 KB |
-| `BAM-EO-CROSSINGS-202606_02_hyperlapse-01` | Embark + ShopRite at The Crossings | hyperlapse-01 | 276 KB | 309 KB |
-| `BAM-EO-CROSSINGS-202606_03_hyperlapse-02` | Embark + ShopRite at The Crossings | hyperlapse-02 | 268 KB | 303 KB |
+| `BAM-EO-CROSSINGS-202606_01_promo-aerial` | Grocery store build, East Orange | promo-aerial | 2800 KB | 2800 KB |
+| `BAM-EO-CROSSINGS-202606_02_hyperlapse-01` | Grocery store build, East Orange | hyperlapse-01 | 276 KB | 309 KB |
+| `BAM-EO-CROSSINGS-202606_03_hyperlapse-02` | Grocery store build, East Orange | hyperlapse-02 | 268 KB | 303 KB |
 | `BAM-EO-NMUNN280-202606_01_nadir-hold` | North Munn Avenue Bridge Over I-280 | nadir-hold | 47867 KB | 865 KB |
 | `BAM-EO-NMUNN280-202606_02_ground-film` | North Munn Avenue Bridge Over I-280 | ground-film | 2242 KB | 2242 KB |
 | `BAM-EO-NMUNN280-202606_03_nadir-still` | North Munn Avenue Bridge Over I-280 | nadir-still | 5417 KB | 385 KB |
@@ -20,8 +20,8 @@ Shared identifier: `BAM-{SITE}-{JOB}-{YYYYMM}_{seq}_{role}`
 | `BAM-EO-KUZURI-202607_01_ortho` | Kuzuri Kijiji, East Orange | ortho | 126 KB | 128 KB |
 | `BAM-EO-KUZURI-202607_02_dem` | Kuzuri Kijiji, East Orange | dem | 85 KB | 97 KB |
 | `BAM-EO-KUZURI-202607_03_coverage` | Kuzuri Kijiji, East Orange | coverage | 74 KB | 82 KB |
-| `BAM-HAIN-BANCROFT-2023_01_aerial` | Hainesport Residential Listing | aerial | 943 KB | 217 KB |
-| `BAM-HAIN-BANCROFT-2023_02_curb` | Hainesport Residential Listing | curb | 330 KB | 407 KB |
+| `BAM-HAINESPORT-2023_01_aerial` | Hainesport Residential Listing | aerial | 943 KB | 217 KB |
+| `BAM-HAINESPORT-2023_02_curb` | Hainesport Residential Listing | curb | 330 KB | 407 KB |
 | `BAM-NJ-HOUSECUT_01_overview` | House Under Construction | overview | 108 KB | 123 KB |
 | `BAM-NJ-ENVELOPE_01_roof` | Roof And Siding Close-Up | roof | 252 KB | 286 KB |
 | `BAM-NJ-ENVELOPE_02_siding` | Roof And Siding Close-Up | siding | 234 KB | 268 KB |

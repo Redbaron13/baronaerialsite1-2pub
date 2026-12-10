@@ -1,4 +1,4 @@
-import { seo } from "@/lib/seo";
+import { pageTitle, seo } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHero, PageShell } from "@/components/page-shell";
 import { brand, disclaimer } from "@/data/site";
@@ -7,7 +7,7 @@ export const Route = createFileRoute("/terms")({
   component: TermsPage,
   head: () =>
     seo({
-      title: "Terms — Baron Aerial Media",
+      title: pageTitle("Terms"),
       description: "Terms for using the Baron Aerial Media website and requesting a mission.",
       path: "/terms",
     }),
@@ -32,12 +32,12 @@ function TermsPage() {
         <h2 className="mb-3 text-2xl">Deliverables</h2>
         <p className="mb-6">
           Unless a written scope says otherwise, aerial media is visual documentation. Orthomosaics
-          and 3D models are scoped products — not certified surveys. Inspection and damage imagery
+          and 3D site models and flythroughs are scoped products, not certified surveys. Inspection and damage imagery
           is for qualified client teams to review; {brand.name} does not certify cause or condition.
         </p>
         <h2 className="mb-3 text-2xl">Operations</h2>
         <p>
-          Flights are conducted under {brand.part107} rules and applicable authorizations. Weather,
+          Flights are conducted under FAA Part 107 and applicable authorizations. Weather,
           airspace, and access can delay or cancel a planned window.
         </p>
       </article>

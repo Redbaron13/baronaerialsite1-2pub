@@ -1,5 +1,6 @@
 import { MediaImage } from "@/components/media-image";
-import { seo } from "@/lib/seo";
+import { HeroFilm, HeroPauseButton } from "@/components/hero-film";
+import { HOME_TITLE, seo } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,56 +10,57 @@ import { FieldFilm } from "@/components/field-film";
 import { FieldStills } from "@/components/field-stills";
 import { ImageCard } from "@/components/image-card";
 import { PageShell } from "@/components/page-shell";
+import { TrademarkText } from "@/components/trademark";
 import { PreflightSection } from "@/components/preflight-section";
 import { ProcessStrip } from "@/components/process-strip";
 import { Reveal } from "@/components/reveal";
+import { useCallback, useState } from "react";
 import { audiences, brand, services } from "@/data/site";
 
 export const Route = createFileRoute("/")({
   component: Home,
   head: () =>
     seo({
-      title: "Baron Aerial Media — Altitude Changes Everything",
+      title: HOME_TITLE,
       description:
-        "FAA Part 107 aerial imaging from Newark, New Jersey. Listings, jobsites, claims, roofs, and site maps — planned against LAANC, Part 107 Waivers, SGI Waivers, and the site itself.",
+        "FAA Part 107 aerial photos, video, and maps for property professionals across New Jersey, New York, and the Northeast. Listings, jobsites, claims, and roofs.",
       path: "/",
     }),
 });
 
 function Home() {
   const homeServices = services.filter((s) => s.slug !== "events");
+  const [filmOpen, setFilmOpen] = useState(false);
+  const closeFilm = useCallback(() => setFilmOpen(false), []);
 
   return (
     <PageShell tone="dark">
-      <section className="photo-hero relative isolate flex min-h-svh items-center overflow-hidden pt-24">
-        <div className="absolute inset-0 -z-20 overflow-hidden">
-          <MediaImage
-            src="/media/city-dusk.webp"
-            loading="eager"
-            fetchPriority="high"
-            alt="Dense city blocks, roads, and tree canopy at dusk — July 8, 2026"
-            className="ken-burns"
-          />
-        </div>
-        <div className="hero-scrim absolute inset-0 -z-10" />
-
+      <section className="photo-hero relative isolate flex min-h-svh items-center overflow-hidden pt-24 max-lg:pb-24">
+        <HeroFilm filmOpen={filmOpen} onCloseFilm={closeFilm}>
+          <div className="hero-scrim pointer-events-none absolute inset-0 -z-10" />
         <div className="site-container stagger-in home-hero-content relative z-[2] grid gap-6 py-16">
           <p className="eyebrow">
-            {brand.part107} · {brand.city}
+            FAA Part 107 certified pilot · Serving New Jersey, New York, and the Northeast
           </p>
-          <h1 className="max-w-[14ch] text-[clamp(2.7rem,7vw,5rem)] text-fg">{brand.tagline}</h1>
+          <h1 className="max-w-[14ch] text-[clamp(2.7rem,7vw,5rem)] text-fg">
+            <TrademarkText text={brand.tagline} />
+          </h1>
           <p className="font-display text-xl font-medium text-green md:text-2xl">
-            {brand.altTagline}.
+            <TrademarkText text={brand.altTagline} />.
           </p>
           <p className="lead">
-            Aerial photographs, films, and site maps for property and project teams across
-            North Jersey. Tell us the site and the decision you need to make. We plan the
-            capture and deliver a clear, organized set your team can use.
+            Aerial photos, video, and maps for property teams across New Jersey, New York, and the
+            Northeast. Send the site and the decision you need to make. You get a clear, organized
+            set back.
           </p>
           <div className="mt-2 flex flex-wrap gap-3">
             <Button asChild>
-              <Link to="/contact">Plan a Mission</Link>
+              <Link to="/contact">Get a Quote</Link>
             </Button>
+            <Button type="button" variant="ghost" onClick={() => setFilmOpen(true)}>
+              Watch the Film
+            </Button>
+            <HeroPauseButton />
             <Button asChild variant="ghost">
               <Link to="/work">View the work</Link>
             </Button>
@@ -68,6 +70,7 @@ function Home() {
             mapping packet.
           </p>
         </div>
+        </HeroFilm>
       </section>
 
       <ProcessStrip />
@@ -79,7 +82,9 @@ function Home() {
       <section className="border-t border-line py-20 md:py-28">
         <div className="site-container">
           <Reveal>
-            <p className="eyebrow">{brand.altTagline}</p>
+            <p className="eyebrow">
+              <TrademarkText text={brand.altTagline} />
+            </p>
             <h2 className="mt-3 max-w-[22ch] text-[clamp(1.9rem,4vw,3.1rem)] text-fg">
               What altitude is for, depending on who is asking.
             </h2>
@@ -103,7 +108,7 @@ function Home() {
             <div>
               <p className="eyebrow">Capabilities</p>
               <h2 className="mt-2 text-[clamp(1.9rem,4vw,3.1rem)] text-fg">
-                Pick the decision. We plan the flight around it.
+                Pick the decision. The flight is planned around it.
               </h2>
             </div>
             <Link
@@ -151,14 +156,16 @@ function Home() {
         <div className="hero-scrim absolute inset-0" />
         <div className="site-container relative grid max-w-xl gap-4 py-24">
           <Reveal>
-            <p className="eyebrow">{brand.tagline}</p>
+            <p className="eyebrow">
+              <TrademarkText text={brand.tagline} />
+            </p>
             <h2 className="text-[clamp(1.9rem,4vw,3.1rem)] text-fg">
-              Start with the site and the goal — not a date on a calendar.
+              Start with the site and the goal, not a date on a calendar.
             </h2>
             <p className="lead">
               The Mission Planner maps your objective to a workflow. The brief captures site,
-              timing, constraints, and outputs. Then we review LAANC, Part 107 Waivers, SGI Waivers,
-              and whether the shot is actually flyable.
+              timing, constraints, and outputs, then checks LAANC and whether the shot is actually
+              flyable.
             </p>
             <div className="mt-4">
               <Button asChild>
