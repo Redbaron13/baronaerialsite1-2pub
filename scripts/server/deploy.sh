@@ -8,6 +8,12 @@ is_sha() {
   [[ "$candidate" =~ ^[0-9a-f]{40}$ ]]
 }
 
+require_exact_tip() {
+  local sha="$1"
+  local tip="$2"
+  is_sha "$sha" && [[ "$sha" == "$tip" ]]
+}
+
 if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then
   return 0
 fi
@@ -28,9 +34,12 @@ exec 9>"$lock_file"
 flock -w 600 9
 
 git -C "$repo" remote set-url origin "$remote"
-git -C "$repo" fetch origin main
-git -C "$repo" fetch origin "$sha"
-git -C "$repo" merge-base --is-ancestor "$sha" origin/main
-git -C "$repo" checkout --detach "$sha"
+git -C "$repo" fetch --prune origin main
+tip="$(git -C "$repo" rev-parse origin/main)"
+if ! require_exact_tip "$sha" "$tip"; then
+  echo "rejected: SHA is not the tip of origin/main" >&2
+  exit 1
+fi
+git -C "$repo" checkout --force --detach "$sha"
 
 sudo -- /opt/bam/deploy-root.sh "$sha"

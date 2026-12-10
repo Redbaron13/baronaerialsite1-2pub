@@ -78,7 +78,7 @@ A push to `main` runs Website CI. After that workflow succeeds, `.github/workflo
 
 Application settings (`DATABASE_URL`, `RESEND_API_KEY`, `MISSION_BRIEF_FROM`, `MISSION_BRIEF_TO`, `MISSION_BRIEF_RATE_SECRET`, `MISSION_BRIEF_TRUST_PROXY`, and `PROXY_NETWORK`) stay in the server env file. They are never GitHub secrets.
 
-If any required production environment secret is missing, the job prints a notice and succeeds without connecting. It does not fail Website CI.
+If any required production environment secret is missing, the deploy workflow fails. It does not skip. Website CI has already finished on its own.
 
 ### Production environment secrets
 
@@ -98,7 +98,7 @@ The runner joins the tailnet with `tailscale/github-action` as an ephemeral node
 Example, with the public key replaced before use:
 
 ```
-restrict,command="/opt/bam/deploy.sh" ssh-ed25519 REPLACE_WITH_PUBLIC_KEY github-actions-deploy
+restrict,from="100.64.0.0/10",command="/opt/bam/deploy.sh" ssh-ed25519 REPLACE_WITH_PUBLIC_KEY github-actions-deploy
 ```
 
 ### Server layout
@@ -108,8 +108,11 @@ Rex installs the reference scripts from `scripts/server/` and keeps them root-ow
 | Path | Owner | Mode | Role |
 | --- | --- | --- | --- |
 | `/opt/bam` | `root:root` | `0755` | Deploy root. |
-| `/opt/bam/deploy.sh` | `root:root` | `0755` | Forced command. Validates the SHA, fetches with the read-only deploy key, checks that the commit is an ancestor of `origin/main`, then calls sudo once. |
-| `/opt/bam/deploy-root.sh` | `root:root` | `0750` | The only privileged step. Re-validates the SHA, tags `baronaerial-site:latest` as `baronaerial-site:previous`, builds with `BUILD_SHA`, runs `docker compose up -d`, checks `/version.json`, and rolls back on failure. |
+| `/opt/bam/deploy.sh` | `root:root` | `0755` | Forced command. Validates the SHA, fetches with the read-only deploy key, accepts only the tip of `origin/main`, checks out that commit with `--force`, then calls sudo once. |
+| `/opt/bam/deploy-root.sh` | `root:root` | `0750` | The only privileged step. Re-validates the SHA, archives that commit into a fresh root-owned directory, builds there, and rolls both images back from recorded ids. |
+| `/opt/bam/deploy.conf` | `root:root` | `0640` | Sets `BAM_COMPOSE_PROJECT`. Not read from SSH. Deploy fails if it is missing or invalid. |
+| `/opt/bam/build` | `root:root` | `0700` | Parent of per-run build directories. Removed after each run. |
+| `/opt/bam/releases` | `root:root` | `0700` | Timestamped snapshots of image ids and the compose file. The last five runs are kept. |
 | `/opt/bam/github_deploy_key` | `deploy:deploy` | `0600` | Read-only GitHub deploy key. |
 | `/opt/bam/locks` | `deploy:deploy` | `0750` | `flock` directory for `deploy.lock`. |
 | `/opt/bam/src` | `deploy:deploy` | `0750` | Git checkout of this repository. |
@@ -119,23 +122,30 @@ Rex installs the reference scripts from `scripts/server/` and keeps them root-ow
 
 The deploy user is not in `sudo` or `docker`. Membership in `docker` is root-equivalent. The site container runs as `bam-app`, a different account from `deploy`.
 
-One sudoers line, allowing only a 40-character lowercase hex argument:
+Sudo resets the environment for this command and does not accept caller environment variables. The command itself still allows only a 40-character lowercase hex argument:
 
 ```
+Defaults!/opt/bam/deploy-root.sh env_reset
+Defaults!/opt/bam/deploy-root.sh !setenv
 deploy ALL=(root) NOPASSWD: /opt/bam/deploy-root.sh [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]
 ```
 
-`deploy-root.sh` checks the argument again, checks `HEAD`, and checks `git merge-base --is-ancestor` before Docker runs. The default path is `docker compose -f compose.production.yml` with `pull_policy: never`. The image name is `baronaerial-site:latest`. The compose file joins the external proxy network.
+`deploy-root.sh` checks the argument again and checks that it is still the tip of `origin/main`. It does not build from the deploy-owned working tree. Root runs `git -c safe.directory=/opt/bam/src -C /opt/bam/src archive` into a new directory under `/opt/bam/build` and builds there. The compose project name comes from `BAM_COMPOSE_PROJECT` in `/opt/bam/deploy.conf`. Deploy fails if that value is missing. Deploy also fails if `/opt/bam/secrets/app.env` is missing, so compose does not fall back to the embedded database.
 
-If Portainer manages this stack, `docker compose up -d` can fight Portainer. Leave compose as the default. The alternative is a Portainer stack webhook, or move the stack to plain compose first. This repository does not call a Portainer webhook.
+The compose command is `docker compose -p "$BAM_COMPOSE_PROJECT"`. Before it changes containers, the script aborts if that project, or the `baronaerial-site` / `baronaerial-outbox` containers, carry Portainer labels (`io.portainer.*`). Leave compose as the default. If Portainer manages the stack, use a Portainer stack webhook or move the stack to plain compose first. This repository does not call a Portainer webhook.
 
 ### Rollback
 
-The privileged script tags the current image as `baronaerial-site:previous` before building. If build, startup, or the `/version.json` check fails, it tags `previous` back to `latest` and runs `docker compose up -d` again. To roll back by hand after a bad release:
+Before building, the privileged script records the image ids for `baronaerial-site:latest` and `baronaerial-outbox:latest` and copies the currently deployed compose file into `/opt/bam/releases/<timestamp>/`. The last five run directories are kept. There is no single overwritten `:previous` tag. If build, startup, or the `/version.json` check fails, it tags those recorded ids back onto both image names, starts the saved compose file with the same project name, runs the health check again, and logs `rollback health: ok` or `rollback health: failed`.
+
+The health check waits up to 120 seconds, with the delay doubling until it reaches 20 seconds. That is longer than the container start period of 20 seconds. Success requires `/version.json` to report the deployed SHA.
+
+To roll back by hand, use the newest directory under `/opt/bam/releases` that contains image ids and `compose.production.yml`:
 
 ```sh
-sudo docker tag baronaerial-site:previous baronaerial-site:latest
-sudo docker compose --project-directory /opt/bam/src --env-file /opt/bam/secrets/app.env -f /opt/bam/src/compose.production.yml up -d
+sudo docker tag "$(cat /opt/bam/releases/RUN/site.image-id)" baronaerial-site:latest
+sudo docker tag "$(cat /opt/bam/releases/RUN/outbox.image-id)" baronaerial-outbox:latest
+sudo docker compose -p "$(awk -F= '/^BAM_COMPOSE_PROJECT=/ { print $2 }' /opt/bam/deploy.conf)" --env-file /opt/bam/secrets/app.env -f /opt/bam/releases/RUN/compose.production.yml up -d
 ```
 
 ### Keys and branch protection
