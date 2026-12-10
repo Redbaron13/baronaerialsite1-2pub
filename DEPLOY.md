@@ -70,7 +70,117 @@ docker run --rm --env-file /secure/bam-server.env baronaerial-operations node sc
 docker run --rm --env-file /secure/bam-server.env baronaerial-operations node scripts/deliver-mission-briefs.mjs
 ```
 
-If PostgreSQL is on a private Docker network, attach the operations container to that network as well. Keep the public server port behind your reverse proxy. Configure staging first; record the existing domain upstream and TLS settings before any owner-approved domain change. No DNS changes or public deployment are part of this PR.
+If PostgreSQL is on a private Docker network, attach the operations container to that network as well. Keep the public server port behind your reverse proxy. Configure staging first; record the existing domain upstream and TLS settings before any owner-approved domain change. This repository does not change DNS.
+
+## Production auto-deploy
+
+A push to `main` runs Website CI. After that workflow succeeds, `.github/workflows/deploy.yml` may deploy that commit. The deploy job runs only for a successful `push` to `refs/heads/main`. It uses the GitHub Environment `production`, with concurrency group `production-deploy` and `cancel-in-progress: false`. Pull requests do not deploy. The workflow does not use `pull_request_target`.
+
+Application settings (`DATABASE_URL`, `RESEND_API_KEY`, `MISSION_BRIEF_FROM`, `MISSION_BRIEF_TO`, `MISSION_BRIEF_RATE_SECRET`, `MISSION_BRIEF_TRUST_PROXY`, and `PROXY_NETWORK`) stay in the server env file. They are never GitHub secrets.
+
+If any required production environment secret is missing, the job prints a notice and succeeds without connecting. It does not fail Website CI.
+
+### Production environment secrets
+
+Create a GitHub Environment named `production`. Restrict its deployment branches to `main` only. Store these as environment secrets, not repository secrets:
+
+| Secret | Use |
+| --- | --- |
+| `HETZNER_SSH_HOST` | Server tailnet name. Not a public address. |
+| `HETZNER_SSH_USER` | Deploy user. Not root, and not a member of `sudo` or `docker`. |
+| `HETZNER_SSH_KEY` | Private key that matches the forced-command `authorized_keys` line. |
+| `HETZNER_SSH_KNOWN_HOSTS` | SHA256 fingerprint of the server host key, passed to the SSH action as `fingerprint`. |
+| `TS_OAUTH_CLIENT_ID` | Tailscale OAuth client id for ephemeral `tag:ci` nodes. |
+| `TS_OAUTH_SECRET` | Tailscale OAuth client secret. |
+
+The runner joins the tailnet with `tailscale/github-action` as an ephemeral node tagged `tag:ci`, then opens SSH to `HETZNER_SSH_HOST`. The remote command is only the 40-character commit SHA. `authorized_keys` forces `/opt/bam/deploy.sh`, which reads that SHA from `$SSH_ORIGINAL_COMMAND`.
+
+Example, with the public key replaced before use:
+
+```
+restrict,command="/opt/bam/deploy.sh" ssh-ed25519 REPLACE_WITH_PUBLIC_KEY github-actions-deploy
+```
+
+### Server layout
+
+Rex installs the reference scripts from `scripts/server/` and keeps them root-owned.
+
+| Path | Owner | Mode | Role |
+| --- | --- | --- | --- |
+| `/opt/bam` | `root:root` | `0755` | Deploy root. |
+| `/opt/bam/deploy.sh` | `root:root` | `0755` | Forced command. Validates the SHA, fetches with the read-only deploy key, checks that the commit is an ancestor of `origin/main`, then calls sudo once. |
+| `/opt/bam/deploy-root.sh` | `root:root` | `0750` | The only privileged step. Re-validates the SHA, tags `baronaerial-site:latest` as `baronaerial-site:previous`, builds with `BUILD_SHA`, runs `docker compose up -d`, checks `/version.json`, and rolls back on failure. |
+| `/opt/bam/github_deploy_key` | `deploy:deploy` | `0600` | Read-only GitHub deploy key. |
+| `/opt/bam/locks` | `deploy:deploy` | `0750` | `flock` directory for `deploy.lock`. |
+| `/opt/bam/src` | `deploy:deploy` | `0750` | Git checkout of this repository. |
+| `/opt/bam/secrets` | `root:bam-app` | `0750` | App secrets. The deploy user is not in `bam-app`. |
+| `/opt/bam/secrets/app.env` | `root:bam-app` | `0640` | `DATABASE_URL` and the other app settings. The site process user can read it. The deploy user cannot. |
+| `/etc/sudoers.d/bam-deploy` | `root:root` | `0440` | One sudoers rule. |
+
+The deploy user is not in `sudo` or `docker`. Membership in `docker` is root-equivalent. The site container runs as `bam-app`, a different account from `deploy`.
+
+One sudoers line, allowing only a 40-character lowercase hex argument:
+
+```
+deploy ALL=(root) NOPASSWD: /opt/bam/deploy-root.sh [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]
+```
+
+`deploy-root.sh` checks the argument again, checks `HEAD`, and checks `git merge-base --is-ancestor` before Docker runs. The default path is `docker compose -f compose.production.yml` with `pull_policy: never`. The image name is `baronaerial-site:latest`. The compose file joins the external proxy network.
+
+If Portainer manages this stack, `docker compose up -d` can fight Portainer. Leave compose as the default. The alternative is a Portainer stack webhook, or move the stack to plain compose first. This repository does not call a Portainer webhook.
+
+### Rollback
+
+The privileged script tags the current image as `baronaerial-site:previous` before building. If build, startup, or the `/version.json` check fails, it tags `previous` back to `latest` and runs `docker compose up -d` again. To roll back by hand after a bad release:
+
+```sh
+sudo docker tag baronaerial-site:previous baronaerial-site:latest
+sudo docker compose --project-directory /opt/bam/src --env-file /opt/bam/secrets/app.env -f /opt/bam/src/compose.production.yml up -d
+```
+
+### Keys and branch protection
+
+Protect `main`: require the Website CI status check, and block force pushes.
+
+Use a new single-purpose SSH key for GitHub Actions. Put the private key only in the `HETZNER_SSH_KEY` production environment secret, put the public key in the forced-command `authorized_keys` line, and delete the local private-key copy after Kevin has stored it in GitHub.
+
+Use a second new key as a read-only GitHub deploy key for `/opt/bam/github_deploy_key`. Add the public key to the repository as a read-only deploy key. Delete the copy on the machine where the key was generated after the server and GitHub each have their half. Add GitHub's current SSH host key to the deploy user's `known_hosts` after checking the fingerprint on GitHub's published fingerprint page. Do not copy a host key out of this document.
+
+### Tailscale policy
+
+**Needs review before use.** Do not apply this snippet until an admin has compared it with the live policy and removed any wider rule.
+
+Remove the default allow-all rule. No `*` rule and no `autogroup:member` rule may reach `tag:ci` or come from it. There is exactly one grant: `tag:ci` to `tag:hetzner` on `tcp:22`. `tag:hetzner` has no outbound grant to the NAS or to the owner's devices. `tagOwners` for `tag:ci` is `autogroup:admin` only.
+
+The OAuth client may mint auth keys only for `tag:ci`, and only for ephemeral nodes. Store its secret as the production environment secret `TS_OAUTH_SECRET`, not as a repository secret. Tailscale SSH is off for `tag:ci`. The forced-command key on regular `sshd` is the only way in. After this path is verified, close public port 22.
+
+```json
+{
+  "tagOwners": {
+    "tag:ci": ["autogroup:admin"]
+  },
+  "grants": [
+    {
+      "src": ["tag:ci"],
+      "dst": ["tag:hetzner"],
+      "ip": ["tcp:22"]
+    }
+  ]
+}
+```
+
+Checklist before the first production deploy:
+
+- [ ] The default allow-all rule is gone.
+- [ ] No grant uses `*` or `autogroup:member` as a source or destination that includes `tag:ci`.
+- [ ] The only grant is `src: tag:ci`, `dst: tag:hetzner`, `ip: tcp:22`.
+- [ ] `tag:hetzner` has no outbound grant to the NAS or the owner's devices.
+- [ ] `tagOwners` for `tag:ci` is `autogroup:admin` only.
+- [ ] The OAuth client is limited to ephemeral `tag:ci` auth keys, and its secret is only `TS_OAUTH_SECRET` on the production environment.
+- [ ] Tailscale SSH is off for `tag:ci`.
+- [ ] The server host is tagged `tag:hetzner`, and public port 22 is closed after the tailnet path works.
+- [ ] The GitHub Environment `production` allows deployments from `main` only.
+- [ ] `main` requires Website CI and rejects force pushes.
 
 ## Media and FAA source updates
 

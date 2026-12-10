@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Reference copy. Rex installs this at /opt/bam/deploy.sh.
+# authorized_keys forces this command. The client command is only $SSH_ORIGINAL_COMMAND.
+set -euo pipefail
+
+is_sha() {
+  local candidate="${1-}"
+  [[ "$candidate" =~ ^[0-9a-f]{40}$ ]]
+}
+
+if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then
+  return 0
+fi
+
+sha="${SSH_ORIGINAL_COMMAND-}"
+if ! is_sha "$sha"; then
+  echo "rejected: SSH_ORIGINAL_COMMAND is not a 40-character lowercase hex SHA" >&2
+  exit 1
+fi
+
+repo="/opt/bam/src"
+remote="git@github.com:Redbaron13/baronaerialsite1-2pub.git"
+lock_file="/opt/bam/locks/deploy.lock"
+
+export GIT_SSH_COMMAND="ssh -i /opt/bam/github_deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+
+exec 9>"$lock_file"
+flock -w 600 9
+
+git -C "$repo" remote set-url origin "$remote"
+git -C "$repo" fetch origin main
+git -C "$repo" fetch origin "$sha"
+git -C "$repo" merge-base --is-ancestor "$sha" origin/main
+git -C "$repo" checkout --detach "$sha"
+
+sudo -- /opt/bam/deploy-root.sh "$sha"
