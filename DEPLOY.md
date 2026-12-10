@@ -118,7 +118,7 @@ Rex installs the reference scripts from `scripts/server/` and keeps them root-ow
 | `/opt/bam/github_deploy_key` | `root:root` | `0600` | Read-only GitHub deploy key. Only root uses it. |
 | `/opt/bam/github_known_hosts` | `root:root` | `0600` | GitHub's verified SSH host keys. Root uses this file with `StrictHostKeyChecking=yes`. |
 | `/opt/bam/secrets` | `root:bam-app` | `0750` | App secrets. The deploy user is not in `bam-app`. |
-| `/opt/bam/secrets/app.env` | `root:bam-app` | `0640` | `DATABASE_URL` and the other app settings. The site process user can read it. The deploy user cannot. |
+| `/opt/bam/secrets/app.env` | `root:root` | `0600` | Variables Portainer used to inject from `stack.env`. Compose receives them with `--env-file`. The file is not printed. The migration refuses unless it is root-owned, mode `0600`, and readable. |
 | `/etc/sudoers.d/bam-deploy` | `root:root` | `0440` | One sudoers rule. |
 
 The deploy user is not in `sudo` or `docker`. Membership in `docker` is root-equivalent. The site container runs as `bam-app`, a different account from `deploy`.
@@ -136,6 +136,35 @@ deploy ALL=(root) NOPASSWD: /opt/bam/deploy-root.sh [0-9a-f][0-9a-f][0-9a-f][0-9
 The compose command is `docker compose -p "$BAM_COMPOSE_PROJECT"`. Before it changes containers, the script aborts unless `BAM_STACK_MANAGER=compose`. It also aborts if that project, or the `baronaerial-site` / `baronaerial-outbox` containers, carry Portainer labels (`io.portainer.*`). Leave compose as the default. If Portainer manages the stack, set the manager only after moving the stack to plain compose, or use a Portainer stack webhook instead. This repository does not call a Portainer webhook.
 
 Before the first deploy, copy the live layout, including `compose.production.yml`, to `/opt/bam/releases/current/src/`. The deploy aborts if `releases/current/src/compose.production.yml` is missing. Create the mirror with `git clone --mirror git@github.com:Redbaron13/baronaerialsite1-2pub.git /opt/bam/mirror.git`, owned by root.
+
+Automatic deploy also refuses to run until `/opt/bam/releases/current/migrated-from-portainer` exists. The live `bamstack` containers do not carry `io.portainer.*` labels. The label guard in `deploy-root.sh` stays as it is.
+
+### One-time migration from Portainer
+
+The move off Portainer is not approved yet. `scripts/server/migrate-from-portainer.sh` is ready for when it is. Do not run it before that approval.
+
+The live stack is Portainer-managed. Its project name is `bamstack`, and its compose file is `/data/compose/8/compose.production.yml`. Portainer injects variables from `/data/compose/8/stack.env`. In the new layout those variables live in `/opt/bam/secrets/app.env`, which must be root-owned and mode `0600`. Volumes are tied to the project name, so `BAM_COMPOSE_PROJECT` stays `bamstack`.
+
+Rex installs the script at `/opt/bam/migrate-from-portainer.sh` and runs it once, as root, by hand. The deploy workflow never calls it. It uses the same deploy lock, the same `deploy.conf` checks, and the same health check as `deploy-root.sh`. It passes `--env-file` the same way `deploy-root.sh` does. It does not call the Portainer API, and it never prints `app.env` or `stack.env`.
+
+Relative paths in the seeded compose file have to resolve from `/opt/bam/releases/current/src`. That includes a build `context`, a bind-mount source, and an `env_file` path. The script refuses when one of those paths is missing, or when it resolves outside that directory. A named volume is not a bind mount and is left alone. Copy the files those relative paths name into the seeded tree before running the script. `context: .` is the seeded directory itself.
+
+Order:
+
+1. Seed `/opt/bam/releases/current/src` from the live layout, including `compose.production.yml` and every relative path it uses.
+2. Write `/opt/bam/deploy.conf` with `BAM_COMPOSE_PROJECT=bamstack` and `BAM_STACK_MANAGER=compose`.
+3. Put the Portainer stack variables in `/opt/bam/secrets/app.env` as root, mode `0600`.
+4. Run `sudo /opt/bam/migrate-from-portainer.sh` and read both diffs. The first is the compose file. The second is `docker compose config` for the Portainer file, using `stack.env`, against `docker compose config` for the seeded tree, using `app.env`. Environment values are redacted in the printed config diff. Re-run with `--yes` only after those diffs are acceptable. Add `--portainer-stopped` only after the stack is stopped in the Portainer UI. The default live path is `/data/compose/8/compose.production.yml`, and its env file is the sibling `stack.env`.
+5. Check `/version.json` on the site. It should still report the SHA recorded before the cutover, because the migration starts the existing images with `--no-build`.
+6. Only then let the first automatic deploy run.
+
+There is a short period when the site is down: after the stack is stopped in Portainer and before `docker compose up -d --no-build` finishes.
+
+Never press **Delete stack** in Portainer. That runs `compose down` and takes the site offline.
+
+If `up` or the health check fails, the script runs `docker compose -p bamstack --project-directory /opt/bam/releases/current/src --env-file /opt/bam/secrets/app.env -f /opt/bam/releases/current/src/compose.production.yml down` without `-v`. It does not use `remove-volumes`. Volumes stay. Then start the `bamstack` stack again in Portainer. Do not delete it, and do not retry the down command with `-v`, `--volumes`, or `remove-volumes`.
+
+Portainer stays installed as a viewer, reachable only over the tailnet. It no longer manages this stack after a completed migration.
 
 ### Rollback
 

@@ -18,6 +18,12 @@ conf_mode_ok() {
   [[ "$mode" == "600" || "$mode" == "640" || "$mode" == "0600" || "$mode" == "0640" ]]
 }
 
+secret_file_ok() {
+  local mode="${1-}"
+  local owner="${2-}"
+  [[ ( "$mode" == "600" || "$mode" == "0600" ) && "$owner" == "0" ]]
+}
+
 count_key_lines() {
   local conf="$1"
   local key="$2"
@@ -66,6 +72,27 @@ labels_include_portainer() {
   [[ "$labels" == *'"io.portainer'* ]]
 }
 
+wait_for_version() {
+  local expected="$1"
+  local deadline delay
+  if ! is_sha "$expected"; then
+    echo "rejected: health check requires a 40-character SHA" >&2
+    return 1
+  fi
+  deadline=$((SECONDS + 120))
+  delay=2
+  while [[ "$SECONDS" -lt "$deadline" ]]; do
+    if "${compose[@]}" exec -T site node -e 'fetch("http://127.0.0.1:3000/version.json").then(async (response) => { if (!response.ok) process.exit(1); const body = await response.json(); if (body.sha !== process.argv[1]) process.exit(1); }).catch(() => process.exit(1))' "$expected"; then
+      return 0
+    fi
+    sleep "$delay"
+    if [[ "$delay" -lt 20 ]]; then
+      delay=$((delay * 2))
+    fi
+  done
+  return 1
+}
+
 if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then
   return 0
 fi
@@ -100,6 +127,10 @@ fi
 stack_manager="$(read_conf_value "$conf" BAM_STACK_MANAGER)"
 if [[ "$stack_manager" != "compose" ]]; then
   echo "rejected: BAM_STACK_MANAGER must be compose" >&2
+  exit 1
+fi
+if [[ ! -f "${releases}/current/migrated-from-portainer" ]]; then
+  echo "rejected: Portainer migration marker is missing. Run /opt/bam/migrate-from-portainer.sh once, by hand, before automatic deploy." >&2
   exit 1
 fi
 
@@ -137,27 +168,6 @@ abort_if_portainer() {
       exit 1
     fi
   done
-}
-
-wait_for_version() {
-  local expected="$1"
-  local deadline delay
-  if ! is_sha "$expected"; then
-    echo "rejected: health check requires a 40-character SHA" >&2
-    return 1
-  fi
-  deadline=$((SECONDS + 120))
-  delay=2
-  while [[ "$SECONDS" -lt "$deadline" ]]; do
-    if "${compose[@]}" exec -T site node -e 'fetch("http://127.0.0.1:3000/version.json").then(async (response) => { if (!response.ok) process.exit(1); const body = await response.json(); if (body.sha !== process.argv[1]) process.exit(1); }).catch(() => process.exit(1))' "$expected"; then
-      return 0
-    fi
-    sleep "$delay"
-    if [[ "$delay" -lt 20 ]]; then
-      delay=$((delay * 2))
-    fi
-  done
-  return 1
 }
 
 running_ids_match() {
