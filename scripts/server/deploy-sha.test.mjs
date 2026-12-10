@@ -54,21 +54,13 @@ test("the deploy workflow is push-to-main only and pins actions", () => {
   assert.match(text, /tags: tag:ci/);
 });
 
-test("a SHA is accepted only when it is the tip of origin/main", () => {
-  const sha = "a".repeat(40);
-  const older = "b".repeat(40);
-  const match = spawnSync(
-    "bash",
-    ["-c", 'source "$1"; require_exact_tip "$2" "$2"', "bash", rootScript, sha],
-    { encoding: "utf8" },
-  );
-  assert.equal(match.status, 0, match.stderr);
-  const mismatch = spawnSync(
-    "bash",
-    ["-c", 'source "$1"; if require_exact_tip "$2" "$3"; then exit 0; else exit 3; fi', "bash", rootScript, older, sha],
-    { encoding: "utf8" },
-  );
-  assert.equal(mismatch.status, 3);
+test("the mirror fetch updates refs/heads/main and does not use require_exact_tip", () => {
+  const text = readFileSync(rootScript, "utf8");
+  assert.match(text, /fetch --prune origin "\+refs\/heads\/main:refs\/heads\/main"/);
+  assert.match(text, /UserKnownHostsFile=\/opt\/bam\/github_known_hosts/);
+  assert.match(text, /src\.new/);
+  assert.equal(text.includes("require_exact_tip"), false);
+  assert.equal(text.includes('rm -rf "${releases}/current/src"'), false);
 });
 
 test("compose project comes from deploy.conf and Portainer labels abort", () => {

@@ -8,12 +8,6 @@ is_sha() {
   [[ "$candidate" =~ ^[0-9a-f]{40}$ ]]
 }
 
-require_exact_tip() {
-  local requested="$1"
-  local tip="$2"
-  is_sha "$requested" && [[ "$requested" == "$tip" ]]
-}
-
 project_name_ok() {
   local project="${1-}"
   [[ "$project" =~ ^[a-z0-9][a-z0-9_-]{0,62}$ ]]
@@ -113,9 +107,9 @@ install -d -m 0700 -o root -g root "$lock_dir"
 exec 9>"${lock_dir}/deploy.lock"
 flock -w 600 9
 
-export GIT_SSH_COMMAND="ssh -i /opt/bam/github_deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+export GIT_SSH_COMMAND="ssh -i /opt/bam/github_deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/opt/bam/github_known_hosts"
 git -c safe.directory="$mirror" -C "$mirror" remote set-url origin "$remote"
-git -c safe.directory="$mirror" -C "$mirror" fetch --prune origin main
+git -c safe.directory="$mirror" -C "$mirror" fetch --prune origin "+refs/heads/main:refs/heads/main"
 tip="$(git -c safe.directory="$mirror" -C "$mirror" rev-parse refs/heads/main)"
 if [[ "$sha" != "$tip" ]]; then
   echo "rejected: SHA is not the tip of origin/main" >&2
@@ -339,8 +333,20 @@ if ! wait_for_version "$sha"; then
   fail_deploy
 fi
 
-rm -rf "${releases}/current/src"
-cp -a "$source_dir" "${releases}/current/src"
+rm -rf "${releases}/current/src.new"
+cp -a "$source_dir" "${releases}/current/src.new"
+if [[ -d "${releases}/current/src" || -L "${releases}/current/src" ]]; then
+  rm -rf "${releases}/current/src.old"
+  mv "${releases}/current/src" "${releases}/current/src.old"
+fi
+if ! mv "${releases}/current/src.new" "${releases}/current/src"; then
+  if [[ -d "${releases}/current/src.old" ]]; then
+    mv "${releases}/current/src.old" "${releases}/current/src"
+  fi
+  echo "rejected: could not replace releases/current/src" >&2
+  exit 1
+fi
+rm -rf "${releases}/current/src.old"
 printf '%s\n' "$stamp" >"${releases}/current/release-dir"
 chmod 0640 "${releases}/current/release-dir"
 printf '%s\n' "$sha" >"${releases}/current/deployed.sha"

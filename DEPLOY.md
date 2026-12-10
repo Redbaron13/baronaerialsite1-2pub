@@ -116,6 +116,7 @@ Rex installs the reference scripts from `scripts/server/` and keeps them root-ow
 | `/opt/bam/releases` | `root:root` | `0700` | Timestamped release directories. Each keeps the archived source, image ids, and the compose file that was live before that run. The last five are kept. |
 | `/opt/bam/releases/current/src` | `root:root` | `0750` | Full source of the running release, including `compose.production.yml`. Rex seeds this directory from the live layout before the first deploy. Deploy aborts if `compose.production.yml` is missing. |
 | `/opt/bam/github_deploy_key` | `root:root` | `0600` | Read-only GitHub deploy key. Only root uses it. |
+| `/opt/bam/github_known_hosts` | `root:root` | `0600` | GitHub's verified SSH host keys. Root uses this file with `StrictHostKeyChecking=yes`. |
 | `/opt/bam/secrets` | `root:bam-app` | `0750` | App secrets. The deploy user is not in `bam-app`. |
 | `/opt/bam/secrets/app.env` | `root:bam-app` | `0640` | `DATABASE_URL` and the other app settings. The site process user can read it. The deploy user cannot. |
 | `/etc/sudoers.d/bam-deploy` | `root:root` | `0440` | One sudoers rule. |
@@ -160,7 +161,7 @@ Protect `main`: require the Website CI status check, and block force pushes.
 
 Use a new single-purpose SSH key for GitHub Actions. Put the private key only in the `HETZNER_SSH_KEY` production environment secret, put the public key in the forced-command `authorized_keys` line, and delete the local private-key copy after Kevin has stored it in GitHub.
 
-Use a second new key as a read-only GitHub deploy key for `/opt/bam/github_deploy_key`. Add the public key to the repository as a read-only deploy key. Delete the copy on the machine where the key was generated after the server and GitHub each have their half. Add GitHub's current SSH host key to the deploy user's `known_hosts` after checking the fingerprint on GitHub's published fingerprint page. Do not copy a host key out of this document.
+Use a second new key as a read-only GitHub deploy key for `/opt/bam/github_deploy_key`. Add the public key to the repository as a read-only deploy key. Delete the copy on the machine where the key was generated after the server and GitHub each have their half. Put GitHub's verified host keys in root-owned `/opt/bam/github_known_hosts` (mode `0600`) after checking the fingerprint on GitHub's published fingerprint page. The fetch uses that file with `StrictHostKeyChecking=yes`. Do not put those keys in the deploy user's `known_hosts`, and do not copy a host key out of this document.
 
 ### Tailscale policy
 
