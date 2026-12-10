@@ -49,6 +49,7 @@ export const businessSchema = {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
   name: "Baron Aerial Media",
+  legalName: "Baron Aerial Media LLC",
   url: ORIGIN,
   image: ORIGIN + "/brand/social-card.jpg",
   description:
