@@ -243,3 +243,85 @@ describe("claims and titles", () => {
     }
   });
 });
+
+describe("proofed bridge, Kuzuri, and poster alt", () => {
+  const bridge =
+    "A 7.5-second overhead hold on the North Munn Avenue bridge work over I-280 shows the steel, an orange barrier, and live interstate lanes. Daylight aerial stills show the apartments and grocery store near Brick Church station. Both were shot in the same neighborhood.";
+  const kuzuri = "Kuzuri Kijiji, East Orange: July 6, 2026, 123 frames, 99.7% coverage, 1.24 in/px.";
+  const posterAlt =
+    "Overhead view of the North Munn Avenue bridge over I-280, with its steel span, an orange barrier, and interstate traffic below.";
+
+  it("uses the final homepage bridge blurb", () => {
+    const home = read("../components/deliverables-section.tsx").replace(/\s+/g, " ");
+    assert.equal(home.includes(bridge), true);
+    assert.equal(home.includes("NJDOT"), false);
+    assert.equal(home.includes("$20.3"), false);
+    assert.equal(home.includes("Embark"), false);
+    assert.equal(home.includes("ShopRite"), false);
+    assert.equal(home.includes("spring 2028"), false);
+  });
+
+  it("uses the proofed Kuzuri line and drops the street address from that page", () => {
+    const work = read("../routes/work.$slug.tsx").replace(/\s+/g, " ");
+    assert.equal(work.includes(kuzuri), true);
+    assert.equal(work.includes("19 Freeway Drive East"), false);
+    assert.equal(site.includes('value: "Kuzuri Kijiji, East Orange"'), true);
+    assert.equal(site.includes("19 Freeway Dr E"), false);
+  });
+
+  it("uses Eddy's proofed sentences with Bri's claim rulings", () => {
+    const film = read("../components/field-film.tsx").replace(/\s+/g, " ");
+    const capabilities = read("../routes/capabilities.$slug.tsx").replace(/\s+/g, " ");
+    const collapsed = site.replace(/\s+/g, " ");
+    assert.equal(
+      film.includes(
+        "A planned nadir hold over the North Munn Avenue bridge work over I-280, and a daylight flyover of the apartments and grocery store near Brick Church station. Select a film to play it.",
+      ),
+      true,
+    );
+    assert.equal(
+      film.includes("Daylight aerial flyover of the apartments and grocery store near Brick Church station"),
+      true,
+    );
+    assert.equal(
+      capabilities.includes(
+        "Dated aerial views of the North Munn Avenue bridge work over I-280, alongside daylight aerial context of The Crossings at Brick Church Station. Repeat visits can support comparison sets when capture dates and viewpoints are matched.",
+      ),
+      true,
+    );
+    assert.equal(
+      capabilities.includes(
+        "Daylight footage of the apartments and grocery store near Brick Church station. Listing film is a deliverable, not a leftover clip from stills. Ground photography cannot show how a property sits in its block. Altitude can.",
+      ),
+      true,
+    );
+    assert.equal(
+      collapsed.includes(
+        "Dated visits show how steel, staging, and haul roads change over time. From the air: the North Munn Avenue bridge work over I-280, and the apartments and grocery store at The Crossings at Brick Church Station. Stakeholders can read the site without walking the mud.",
+      ),
+      true,
+    );
+    assert.equal(
+      collapsed.includes(
+        "Dated visits let progress, staging, and site context be compared over time. The sample packet is the North Munn Avenue bridge work over I-280 and the nearby Crossings at Brick Church Station.",
+      ),
+      true,
+    );
+    assert.equal(collapsed.includes("was flown with overhead and oblique passes"), true);
+    assert.equal(collapsed.includes("This maps the existing townhouse complex and surroundings."), true);
+    assert.equal(collapsed.includes("247 townhouse"), false);
+  });
+
+  it("uses the proofed bridge poster alt wherever that poster is shown", () => {
+    for (const path of [
+      "../components/deliverables-section.tsx",
+      "../components/field-film.tsx",
+      "../routes/capabilities.$slug.tsx",
+      "../routes/work.$slug.tsx",
+    ]) {
+      const text = read(path).replace(/\s+/g, " ");
+      assert.equal(text.includes("bridge-film-poster.webp"), true, path);
+      assert.equal(text.includes(posterAlt), true, path);
+    }
+  });
+});

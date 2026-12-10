@@ -77,7 +77,7 @@ export function DeliverablesSection({ tone = "dark" }: { tone?: "dark" | "light"
             <FieldClip
               src="/media/overpass.mp4"
               poster="/media/bridge-film-poster.webp"
-              alt="Nadir hold over the North Munn Avenue Bridge over I-280"
+              alt="Overhead view of the North Munn Avenue bridge over I-280, with its steel span, an orange barrier, and interstate traffic below."
             />
             <div className="mt-3 grid grid-cols-3 gap-2">
               {[
@@ -116,11 +116,10 @@ export function DeliverablesSection({ tone = "dark" }: { tone?: "dark" | "light"
                 light ? "text-ink-muted" : "text-fg-soft",
               )}
             >
-              A 7.5-second nadir hold over NJDOT’s $20.3 million North Munn Avenue Bridge
-              replacement over I-280 (steel, orange barrier, live interstate lanes), alongside
-              daylight aerial stills of The Crossings: Embark apartments at Brick Church Station and
-              the new ShopRite. Same geography, two deliverables: the reconstruction, and the
-              redevelopment it sits in. Scheduled through spring 2028.
+              A 7.5-second overhead hold on the North Munn Avenue bridge work over I-280 shows the
+              steel, an orange barrier, and live interstate lanes. Daylight aerial stills show the
+              apartments and grocery store near Brick Church station. Both were shot in the same
+              neighborhood.
             </p>
             <Link
               to="/work/$slug"

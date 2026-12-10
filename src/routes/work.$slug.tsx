@@ -107,8 +107,8 @@ function WorkDetail() {
                 Kuzuri Kijiji. Capture with a purpose.
               </h2>
               <p className="mt-4 max-w-[62ch] text-fg-soft">
-                Kuzuri Kijiji, 19 Freeway Drive East, East Orange: July 6, 2026, 123 frames, 99.7%
-                coverage, 1.24 in/px. The 1973 cooperative townhouses (Beautiful Village) and the
+                Kuzuri Kijiji, East Orange: July 6, 2026, 123 frames, 99.7% coverage, 1.24 in/px.
+                The cooperative townhouses (Beautiful Village) and the
                 surrounding block, near I-280 and the Garden State Parkway. Switch a pattern to see
                 what nadir, crosshatch, and oblique actually do. Paths illustrate capture
                 strategies; they are not a replay of flight telemetry.
@@ -175,7 +175,11 @@ function WorkDetail() {
             poster={
               item.slug === "north-munn-bridge" ? "/media/bridge-film-poster.webp" : item.image
             }
-            alt={item.title}
+            alt={
+              item.slug === "north-munn-bridge"
+                ? "Overhead view of the North Munn Avenue bridge over I-280, with its steel span, an orange barrier, and interstate traffic below."
+                : item.title
+            }
           />
         </section>
       )}

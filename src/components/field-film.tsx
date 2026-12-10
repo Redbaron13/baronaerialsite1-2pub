@@ -81,9 +81,7 @@ export function FieldFilm() {
             Two jobs. Two kinds of motion.
           </h2>
           <p className="lead mt-4">
-            A planned nadir hold over NJDOT’s North Munn Avenue Bridge replacement over I-280, and a
-            daylight promotional flyover of Embark apartments and the new ShopRite at The Crossings.
-            Select a film to play it.
+            A planned nadir hold over the North Munn Avenue bridge work over I-280, and a daylight flyover of the apartments and grocery store near Brick Church station. Select a film to play it.
           </p>
         </Reveal>
       </div>
@@ -93,7 +91,7 @@ export function FieldFilm() {
             <FieldClip
               src="/media/overpass.mp4"
               poster="/media/bridge-film-poster.webp"
-              alt="Nadir hold over the North Munn Avenue Bridge over I-280: steel span, orange barrier, live interstate lanes"
+              alt="Overhead view of the North Munn Avenue bridge over I-280, with its steel span, an orange barrier, and interstate traffic below."
             />
           </div>
           <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
@@ -114,13 +112,12 @@ export function FieldFilm() {
             <FieldClip
               src="/media/neighborhood-film.mp4"
               poster="/media/neighborhood-film.webp"
-              alt="Daylight promotional aerial flyover of Embark apartments and the new ShopRite at Brick Church Station"
+              alt="Daylight aerial flyover of the apartments and grocery store near Brick Church station"
             />
           </div>
           <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
             <p className="font-display text-sm text-fg-soft">
-              Embark + ShopRite at The Crossings · daylight promotional flyover ·
-              BAM-EO-CROSSINGS-202606
+              Daylight aerial view of the apartments and grocery store near Brick Church station.
             </p>
             <Link
               to="/work/$slug"

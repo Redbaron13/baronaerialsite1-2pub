@@ -183,7 +183,7 @@ export const deliverableOptions = [
   },
   {
     title: "Construction Tracking",
-    body: "The same viewpoints, visit after visit, so steel, staging, and haul roads are comparable. North Munn Avenue Bridge over I-280 from the air; The Crossings at Brick Church Station (Embark apartments and the new ShopRite) from Freeway Drive at North Munn. Stakeholders can read the site without walking the mud.",
+    body: "Dated visits show how steel, staging, and haul roads change over time. From the air: the North Munn Avenue bridge work over I-280, and the apartments and grocery store at The Crossings at Brick Church Station. Stakeholders can read the site without walking the mud.",
     image: "/media/neighborhood-gold.webp",
     film: "/media/overpass.mp4",
     poster: "/media/overpass.webp",
@@ -223,7 +223,7 @@ export const part107Rules = [
     rule: "Altitude (14 CFR 107.51)",
     status: "400 ft AGL, with a structure exception",
     detail:
-      "400 feet above ground level is the ceiling — AGL, not GPS altitude. You may fly up to 400 ft above a structure’s uppermost point when remaining within 400 ft of that structure. A tower or a high-rise is the usual case. Open terrain above 400 ft AGL needs a 107.51 waiver.",
+      "400 feet above ground level is the ceiling: AGL, not GPS altitude. You may fly up to 400 ft above a structure’s uppermost point when remaining within 400 ft of that structure. A tower or a high-rise is the usual case. Open terrain above 400 ft AGL needs a 107.51 waiver.",
   },
   {
     rule: "Moving Vehicle (14 CFR 107.25)",
@@ -303,7 +303,7 @@ export const services: Service[] = [
     name: "Construction Progress",
     eyebrow: "Jobsite documentation",
     summary:
-      "Repeatable viewpoints so month-over-month progress, staging, and site context are comparable, not a new angle every visit. The sample packet is NJDOT’s North Munn Avenue Bridge over I-280 and the adjacent Crossings at Brick Church Station.",
+      "Dated visits let progress, staging, and site context be compared over time. The sample packet is the North Munn Avenue bridge work over I-280 and the nearby Crossings at Brick Church Station.",
     assetId: "bam-c86a54d78ac7542d",
     image: mediaAsset("bam-c86a54d78ac7542d").src,
     deliverables: [
@@ -368,7 +368,7 @@ export const services: Service[] = [
     name: "Mapping + 3D Site Models",
     eyebrow: "Scoped photogrammetry",
     summary:
-      "Planned overlapping capture for orthomosaics, photogrammetry, and 3D site models and flythroughs when the decision needs measured context, not just a pretty frame. The sample is Kuzuri Kijiji, East Orange: the 1973 townhouse complex at 19 Freeway Drive East, mapped July 6, 2026.",
+      "Planned overlapping capture for orthomosaics, photogrammetry, and 3D site models and flythroughs when the decision needs measured context, not just a pretty frame. The sample is Kuzuri Kijiji, East Orange: a townhouse complex mapped July 6, 2026.",
     assetId: "bam-47a220b9e5be79ac",
     image: mediaAsset("bam-47a220b9e5be79ac").src,
     deliverables: [
@@ -585,11 +585,7 @@ export const work: WorkItem[] = [
     stats: [
       {
         label: "Site",
-        value: "Kuzuri Kijiji · 19 Freeway Dr E, East Orange",
-      },
-      {
-        label: "Opened",
-        value: "1973 · 247 townhouse units on 8.2 acres",
+        value: "Kuzuri Kijiji, East Orange",
       },
       {
         label: "Captured",
@@ -950,7 +946,7 @@ export const surveyPatterns = [
     name: "Oblique capture study",
     overlap: "123 frames aligned · Jul 6, 2026",
     produces: "1.24 in/px ortho · 4.98 in/px DEM · 5.1M pts",
-    why: "Kuzuri Kijiji, 19 Freeway Drive East, East Orange, near I-280 and the Garden State Parkway, was flown entirely oblique. Coverage of the AOI was 99.7%. Camera GPS RMSE is about 11 ft. This maps the existing 1973 townhouse complex and surroundings, not the approved 662-unit redevelopment. Useful visual and relative-elevation context. Not RTK survey control, and not a sealed plat.",
+    why: "Kuzuri Kijiji, East Orange, near I-280 and the Garden State Parkway, was flown with overhead and oblique passes. Coverage of the AOI was 99.7%. Camera GPS RMSE is about 11 ft. This maps the existing townhouse complex and surroundings. Useful visual and relative-elevation context. Not RTK survey control, and not a sealed plat.",
   },
 ] as const;
 

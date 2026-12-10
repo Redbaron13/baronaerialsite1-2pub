@@ -7,9 +7,9 @@ Shared identifier: `BAM-{SITE}-{JOB}-{YYYYMM}_{seq}_{role}`
 
 | Identifier | Job | Role | R2 | Web |
 |---|---|---|---:|---:|
-| `BAM-EO-CROSSINGS-202606_01_promo-aerial` | Embark + ShopRite at The Crossings | promo-aerial | 2800 KB | 2800 KB |
-| `BAM-EO-CROSSINGS-202606_02_hyperlapse-01` | Embark + ShopRite at The Crossings | hyperlapse-01 | 276 KB | 309 KB |
-| `BAM-EO-CROSSINGS-202606_03_hyperlapse-02` | Embark + ShopRite at The Crossings | hyperlapse-02 | 268 KB | 303 KB |
+| `BAM-EO-CROSSINGS-202606_01_promo-aerial` | Grocery store build, East Orange | promo-aerial | 2800 KB | 2800 KB |
+| `BAM-EO-CROSSINGS-202606_02_hyperlapse-01` | Grocery store build, East Orange | hyperlapse-01 | 276 KB | 309 KB |
+| `BAM-EO-CROSSINGS-202606_03_hyperlapse-02` | Grocery store build, East Orange | hyperlapse-02 | 268 KB | 303 KB |
 | `BAM-EO-NMUNN280-202606_01_nadir-hold` | North Munn Avenue Bridge Over I-280 | nadir-hold | 47867 KB | 865 KB |
 | `BAM-EO-NMUNN280-202606_02_ground-film` | North Munn Avenue Bridge Over I-280 | ground-film | 2242 KB | 2242 KB |
 | `BAM-EO-NMUNN280-202606_03_nadir-still` | North Munn Avenue Bridge Over I-280 | nadir-still | 5417 KB | 385 KB |
