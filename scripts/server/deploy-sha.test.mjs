@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -74,21 +74,49 @@ test("a SHA is accepted only when it is the tip of origin/main", () => {
 test("compose project comes from deploy.conf and Portainer labels abort", () => {
   const dir = mkdtempSync(join(tmpdir(), "bam-deploy-"));
   const conf = join(dir, "deploy.conf");
-  writeFileSync(conf, "BAM_COMPOSE_PROJECT=baronaerial\n");
+  writeFileSync(conf, "BAM_COMPOSE_PROJECT=baronaerial\nBAM_STACK_MANAGER=compose\n");
+  chmodSync(conf, 0o640);
   const project = spawnSync(
     "bash",
-    ["-c", 'source "$1"; read_compose_project "$2"', "bash", rootScript, conf],
+    ["-c", 'source "$1"; read_conf_value "$2" BAM_COMPOSE_PROJECT', "bash", rootScript, conf],
     { encoding: "utf8" },
   );
   assert.equal(project.status, 0, project.stderr);
   assert.equal(project.stdout.trim(), "baronaerial");
-  const missing = spawnSync(
+  const uppercase = spawnSync(
     "bash",
-    ["-c", 'source "$1"; read_compose_project "$2"', "bash", rootScript, join(dir, "absent.conf")],
+    ["-c", 'source "$1"; if project_name_ok "$2"; then exit 0; else exit 3; fi', "bash", rootScript, "Baronaerial"],
     { encoding: "utf8" },
   );
-  assert.equal(missing.status, 1);
-  assert.match(missing.stderr, /rejected/);
+  assert.equal(uppercase.status, 3);
+  const duplicate = join(dir, "duplicate.conf");
+  writeFileSync(duplicate, "BAM_COMPOSE_PROJECT=one\nBAM_COMPOSE_PROJECT=two\n");
+  const twice = spawnSync(
+    "bash",
+    ["-c", 'source "$1"; read_conf_value "$2" BAM_COMPOSE_PROJECT', "bash", rootScript, duplicate],
+    { encoding: "utf8" },
+  );
+  assert.equal(twice.status, 1);
+  assert.match(twice.stderr, /exactly once/);
+  const link = join(dir, "link.conf");
+  symlinkSync(conf, link);
+  const linked = spawnSync(
+    "bash",
+    ["-c", 'source "$1"; assert_deploy_conf "$2"', "bash", rootScript, link],
+    { encoding: "utf8" },
+  );
+  assert.equal(linked.status, 1);
+  assert.match(linked.stderr, /symlink/);
+  const loose = join(dir, "loose.conf");
+  writeFileSync(loose, "BAM_COMPOSE_PROJECT=baronaerial\n");
+  chmodSync(loose, 0o644);
+  const looseMode = spawnSync(
+    "bash",
+    ["-c", 'source "$1"; assert_deploy_conf "$2"', "bash", rootScript, loose],
+    { encoding: "utf8" },
+  );
+  assert.equal(looseMode.status, 1);
+  assert.match(looseMode.stderr, /0600 or 0640/);
   const labels = spawnSync(
     "bash",
     ["-c", 'source "$1"; if labels_include_portainer "$2"; then exit 0; else exit 3; fi', "bash", rootScript, '{"io.portainer.stack.name":"site"}'],
@@ -103,6 +131,13 @@ test("compose project comes from deploy.conf and Portainer labels abort", () => 
   assert.equal(plain.status, 3);
   const rootText = readFileSync(rootScript, "utf8");
   assert.match(rootText, /git -c safe\.directory="\$repo" -C "\$repo" archive "\$sha"/);
+  assert.match(rootText, /ps -q/);
+  assert.match(rootText, /\.Image/);
+  assert.match(rootText, /rel-\$\{stamp\}/);
+  assert.match(rootText, /BAM_STACK_MANAGER/);
+  assert.equal(rootText.includes('wait_for_version ""'), false);
   assert.equal(rootText.includes("baronaerial-site:previous"), false);
   assert.match(rootText, /SECONDS \+ 120/);
+  assert.match(rootText, /\/opt\/bam\/lock/);
+  assert.match(readFileSync(script, "utf8"), /checkout --force --detach/);
 });

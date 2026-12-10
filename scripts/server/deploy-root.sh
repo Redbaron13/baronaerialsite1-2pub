@@ -8,24 +8,57 @@ is_sha() {
   [[ "$candidate" =~ ^[0-9a-f]{40}$ ]]
 }
 
-read_compose_project() {
+project_name_ok() {
+  local project="${1-}"
+  [[ "$project" =~ ^[a-z0-9][a-z0-9_-]{0,62}$ ]]
+}
+
+conf_mode_ok() {
+  local mode="${1-}"
+  [[ "$mode" == "600" || "$mode" == "640" || "$mode" == "0600" || "$mode" == "0640" ]]
+}
+
+count_key_lines() {
   local conf="$1"
-  local project=""
-  if [[ ! -f "$conf" ]]; then
-    echo "rejected: ${conf} is missing" >&2
+  local key="$2"
+  grep -c -E "^${key}=" "$conf" || true
+}
+
+read_conf_value() {
+  local conf="$1"
+  local key="$2"
+  local count value
+  count="$(count_key_lines "$conf" "$key")"
+  if [[ "$count" != "1" ]]; then
+    echo "rejected: ${key} must appear exactly once" >&2
     return 1
   fi
-  project="$(awk -F= '/^BAM_COMPOSE_PROJECT=/ { value=$2 } END { print value }' "$conf")"
-  project="${project//$'\r'/}"
-  project="${project#"${project%%[![:space:]]*}"}"
-  project="${project%"${project##*[![:space:]]}"}"
-  project="${project#\"}"
-  project="${project%\"}"
-  if [[ ! "$project" =~ ^[A-Za-z0-9][A-Za-z0-9_-]{0,62}$ ]]; then
-    echo "rejected: BAM_COMPOSE_PROJECT is unset or invalid" >&2
+  value="$(sed -n "s/^${key}=\\(.*\\)\$/\\1/p" "$conf")"
+  value="${value//$'\r'/}"
+  value="${value#"${value%%[![:space:]]*}"}"
+  value="${value%"${value##*[![:space:]]}"}"
+  value="${value#\"}"
+  value="${value%\"}"
+  printf '%s\n' "$value"
+}
+
+assert_deploy_conf() {
+  local conf="$1"
+  local mode owner
+  if [[ -L "$conf" || ! -f "$conf" ]]; then
+    echo "rejected: ${conf} must be a regular file, not a symlink" >&2
     return 1
   fi
-  printf '%s\n' "$project"
+  mode="$(stat -c '%a' "$conf")"
+  owner="$(stat -c '%u' "$conf")"
+  if ! conf_mode_ok "$mode"; then
+    echo "rejected: ${conf} mode must be 0600 or 0640" >&2
+    return 1
+  fi
+  if [[ "$owner" != "0" ]]; then
+    echo "rejected: ${conf} must be owned by root" >&2
+    return 1
+  fi
 }
 
 labels_include_portainer() {
@@ -47,21 +80,36 @@ repo="/opt/bam/src"
 env_file="/opt/bam/secrets/app.env"
 conf="/opt/bam/deploy.conf"
 releases="/opt/bam/releases"
-build_parent="/opt/bam/build"
+lock_dir="/opt/bam/lock"
 site_image="baronaerial-site:latest"
 outbox_image="baronaerial-outbox:latest"
+current_compose="${releases}/current/compose.production.yml"
 
 if [[ ! -f "$env_file" ]]; then
   echo "rejected: ${env_file} is missing" >&2
   exit 1
 fi
+assert_deploy_conf "$conf"
+project="$(read_conf_value "$conf" BAM_COMPOSE_PROJECT)"
+if ! project_name_ok "$project"; then
+  echo "rejected: BAM_COMPOSE_PROJECT is unset or invalid" >&2
+  exit 1
+fi
+stack_manager="$(read_conf_value "$conf" BAM_STACK_MANAGER)"
+if [[ "$stack_manager" != "compose" ]]; then
+  echo "rejected: BAM_STACK_MANAGER must be compose" >&2
+  exit 1
+fi
 
-project="$(read_compose_project "$conf")"
 tip="$(git -c safe.directory="$repo" -C "$repo" rev-parse origin/main)"
 if [[ "$sha" != "$tip" ]]; then
   echo "rejected: SHA is not the tip of origin/main" >&2
   exit 1
 fi
+
+install -d -m 0700 -o root -g root "$lock_dir"
+exec 9>"${lock_dir}/deploy.lock"
+flock -w 600 9
 
 abort_if_portainer() {
   local id labels found
@@ -85,46 +133,17 @@ abort_if_portainer() {
   done
 }
 
-record_image() {
-  local name="$1"
-  local dest="$2"
-  if docker image inspect "$name" >/dev/null 2>&1; then
-    docker image inspect --format '{{.Id}}' "$name" >"$dest"
-  else
-    printf 'absent\n' >"$dest"
-  fi
-}
-
-restore_image() {
-  local id_file="$1"
-  local name="$2"
-  local id
-  id="$(tr -d '[:space:]' <"$id_file")"
-  if [[ -z "$id" || "$id" == "absent" ]]; then
-    echo "rollback: no recorded image for ${name}" >&2
-    return 1
-  fi
-  docker tag "$id" "$name"
-}
-
-prune_releases() {
-  local -a runs=()
-  local run
-  while IFS= read -r run; do
-    runs+=("$run")
-  done < <(find "$releases" -mindepth 1 -maxdepth 1 -type d ! -name current | sort)
-  while [[ "${#runs[@]}" -gt 5 ]]; do
-    rm -rf "${runs[0]}"
-    runs=("${runs[@]:1}")
-  done
-}
-
 wait_for_version() {
   local expected="$1"
-  local deadline=$((SECONDS + 120))
-  local delay=2
+  local deadline delay
+  if ! is_sha "$expected"; then
+    echo "rejected: health check requires a 40-character SHA" >&2
+    return 1
+  fi
+  deadline=$((SECONDS + 120))
+  delay=2
   while [[ "$SECONDS" -lt "$deadline" ]]; do
-    if "${compose[@]}" exec -T site node -e 'fetch("http://127.0.0.1:3000/version.json").then(async (response) => { if (!response.ok) process.exit(1); const body = await response.json(); const expected = process.argv[1]; if (expected && body.sha !== expected) process.exit(1); }).catch(() => process.exit(1))' "$expected"; then
+    if "${compose[@]}" exec -T site node -e 'fetch("http://127.0.0.1:3000/version.json").then(async (response) => { if (!response.ok) process.exit(1); const body = await response.json(); if (body.sha !== process.argv[1]) process.exit(1); }).catch(() => process.exit(1))' "$expected"; then
       return 0
     fi
     sleep "$delay"
@@ -135,76 +154,163 @@ wait_for_version() {
   return 1
 }
 
+running_ids_match() {
+  local id service image_id
+  local site_recorded outbox_recorded site_live="absent" outbox_live="absent"
+  site_recorded="$(tr -d '[:space:]' <"${run_dir}/site.image-id")"
+  outbox_recorded="$(tr -d '[:space:]' <"${run_dir}/outbox.image-id")"
+  if [[ "$site_recorded" == "absent" && "$outbox_recorded" == "absent" ]]; then
+    return 1
+  fi
+  while IFS= read -r id; do
+    [[ -z "$id" ]] && continue
+    service="$(docker inspect --format '{{index .Config.Labels "com.docker.compose.service"}}' "$id")"
+    image_id="$(docker inspect --format '{{.Image}}' "$id")"
+    case "$service" in
+      site) site_live="$image_id" ;;
+      brief-outbox) outbox_live="$image_id" ;;
+    esac
+  done < <("${compose[@]}" ps -q)
+  if [[ "$site_recorded" != "absent" && "$site_live" != "$site_recorded" ]]; then
+    return 1
+  fi
+  if [[ "$outbox_recorded" != "absent" && "$outbox_live" != "$outbox_recorded" ]]; then
+    return 1
+  fi
+}
+
 abort_if_portainer
 
-install -d -m 0700 -o root -g root "$build_parent"
+if [[ ! -f "$current_compose" || -L "$current_compose" ]]; then
+  echo "rejected: ${current_compose} is missing. Seed it from the live compose file before the first deploy." >&2
+  exit 1
+fi
+
+current_dir="${releases}/current"
+inspect_compose=(docker compose -p "$project" --project-directory "$current_dir" --env-file "$env_file" -f "$current_compose")
+
 install -d -m 0700 -o root -g root "$releases"
 stamp="$(date -u +%Y%m%dT%H%M%SZ)"
 run_dir="${releases}/${stamp}"
 mkdir -m 0700 "$run_dir"
-record_image "$site_image" "${run_dir}/site.image-id"
-record_image "$outbox_image" "${run_dir}/outbox.image-id"
-if [[ -f "${releases}/current/compose.production.yml" ]]; then
-  cp "${releases}/current/compose.production.yml" "${run_dir}/compose.production.yml"
+cp "$current_compose" "${run_dir}/compose.production.yml"
+printf 'absent\n' >"${run_dir}/site.image-id"
+printf 'absent\n' >"${run_dir}/outbox.image-id"
+while IFS= read -r id; do
+  [[ -z "$id" ]] && continue
+  service="$(docker inspect --format '{{index .Config.Labels "com.docker.compose.service"}}' "$id")"
+  image_id="$(docker inspect --format '{{.Image}}' "$id")"
+  case "$service" in
+    site)
+      printf '%s\n' "$image_id" >"${run_dir}/site.image-id"
+      docker tag "$image_id" "baronaerial-site:rel-${stamp}"
+      ;;
+    brief-outbox)
+      printf '%s\n' "$image_id" >"${run_dir}/outbox.image-id"
+      docker tag "$image_id" "baronaerial-outbox:rel-${stamp}"
+      ;;
+  esac
+done < <("${inspect_compose[@]}" ps -q)
+
+previous_sha="absent"
+if live_sha="$("${inspect_compose[@]}" exec -T site node -e 'fetch("http://127.0.0.1:3000/version.json").then(async (response) => { if (!response.ok) process.exit(1); const body = await response.json(); process.stdout.write(body.sha || ""); }).catch(() => process.exit(1))')"; then
+  if is_sha "$live_sha"; then
+    previous_sha="$live_sha"
+  fi
 fi
+if [[ "$previous_sha" == "absent" && -f "${current_dir}/deployed.sha" ]]; then
+  candidate="$(tr -d '[:space:]' <"${current_dir}/deployed.sha")"
+  if is_sha "$candidate"; then
+    previous_sha="$candidate"
+  fi
+fi
+printf '%s\n' "$previous_sha" >"${run_dir}/previous.sha"
+
+source_dir="${run_dir}/src"
+mkdir -m 0700 "$source_dir"
+git -c safe.directory="$repo" -C "$repo" archive "$sha" | tar -x -C "$source_dir"
+new_compose="${source_dir}/compose.production.yml"
+compose=(docker compose -p "$project" --project-directory "$source_dir" --env-file "$env_file" -f "$new_compose")
+
+prune_releases() {
+  local -a runs=()
+  local run old
+  while IFS= read -r run; do
+    runs+=("$run")
+  done < <(find "$releases" -mindepth 1 -maxdepth 1 -type d ! -name current | sort)
+  while [[ "${#runs[@]}" -gt 5 ]]; do
+    old="$(basename "${runs[0]}")"
+    docker rmi "baronaerial-site:rel-${old}" "baronaerial-outbox:rel-${old}" >/dev/null 2>&1 || true
+    rm -rf "${runs[0]}"
+    runs=("${runs[@]:1}")
+  done
+}
 prune_releases
 
-build_dir="$(mktemp -d "${build_parent}/bam.XXXXXXXX")"
-chmod 0700 "$build_dir"
-cleanup() {
-  if [[ -n "${build_dir-}" && -d "$build_dir" ]]; then
-    rm -rf "$build_dir"
-  fi
-}
-trap cleanup EXIT
-
-git -c safe.directory="$repo" -C "$repo" archive "$sha" | tar -x -C "$build_dir"
-new_compose="${build_dir}/compose.production.yml"
-
-compose=(docker compose -p "$project" --env-file "$env_file" -f "$new_compose")
-
 rollback() {
-  local restored=0
-  if restore_image "${run_dir}/site.image-id" "$site_image"; then
-    restored=1
-  fi
-  if restore_image "${run_dir}/outbox.image-id" "$outbox_image"; then
-    restored=1
-  fi
-  if [[ -f "${run_dir}/compose.production.yml" ]]; then
-    compose=(docker compose -p "$project" --env-file "$env_file" -f "${run_dir}/compose.production.yml")
-    if "${compose[@]}" up -d; then
-      if wait_for_version ""; then
-        echo "rollback health: ok" >&2
-      else
-        echo "rollback health: failed" >&2
-      fi
-    else
-      echo "rollback health: failed" >&2
+  local saved="${run_dir}/compose.production.yml"
+  local saved_dir
+  restore_one() {
+    local id_file="$1"
+    local name="$2"
+    local id
+    id="$(tr -d '[:space:]' <"$id_file")"
+    if [[ -z "$id" || "$id" == "absent" ]]; then
+      echo "rollback: no recorded image for ${name}" >&2
+      return 1
     fi
-  elif [[ "$restored" -eq 1 ]]; then
-    echo "rollback: image ids restored; no saved compose file to start" >&2
-  else
-    echo "rollback: nothing recorded to restore" >&2
+    docker tag "$id" "$name"
+  }
+  restore_one "${run_dir}/site.image-id" "$site_image" || true
+  restore_one "${run_dir}/outbox.image-id" "$outbox_image" || true
+  if [[ ! -f "$saved" ]]; then
+    echo "rollback health: failed" >&2
+    return 1
   fi
+  saved_dir="$(dirname "$saved")"
+  compose=(docker compose -p "$project" --project-directory "$saved_dir" --env-file "$env_file" -f "$saved")
+  if ! "${compose[@]}" up -d --no-build; then
+    echo "rollback health: failed" >&2
+    return 1
+  fi
+  if is_sha "$previous_sha"; then
+    if wait_for_version "$previous_sha"; then
+      echo "rollback health: ok" >&2
+      return 0
+    fi
+    echo "rollback health: failed" >&2
+    return 1
+  fi
+  if running_ids_match; then
+    echo "rollback health: ok" >&2
+    return 0
+  fi
+  echo "rollback health: failed" >&2
+  return 1
+}
+
+fail_deploy() {
+  if ! rollback; then
+    echo "rollback verification failed" >&2
+  fi
+  exit 1
 }
 
 if ! "${compose[@]}" build --build-arg "BUILD_SHA=${sha}"; then
-  rollback
-  exit 1
+  fail_deploy
 fi
 
 if ! "${compose[@]}" up -d; then
-  rollback
-  exit 1
+  fail_deploy
 fi
 
 if ! wait_for_version "$sha"; then
   echo "health check failed for ${sha}" >&2
-  rollback
-  exit 1
+  fail_deploy
 fi
 
 install -d -m 0700 -o root -g root "${releases}/current"
-cp "$new_compose" "${releases}/current/compose.production.yml"
-chmod 0640 "${releases}/current/compose.production.yml"
+cp "$new_compose" "$current_compose"
+chmod 0640 "$current_compose"
+printf '%s\n' "$sha" >"${releases}/current/deployed.sha"
+chmod 0640 "${releases}/current/deployed.sha"

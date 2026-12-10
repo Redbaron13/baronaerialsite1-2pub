@@ -26,12 +26,8 @@ fi
 
 repo="/opt/bam/src"
 remote="git@github.com:Redbaron13/baronaerialsite1-2pub.git"
-lock_file="/opt/bam/locks/deploy.lock"
 
 export GIT_SSH_COMMAND="ssh -i /opt/bam/github_deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
-
-exec 9>"$lock_file"
-flock -w 600 9
 
 git -C "$repo" remote set-url origin "$remote"
 git -C "$repo" fetch --prune origin main
